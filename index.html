@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Работа у нас</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5f5f4;--card:#ffffff;--ink:#1a1a1a;--hint:#7a7a7a;--soft:#e7e7e5;--line:1px solid #d9d9d6;--err:#1a1a1a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#121212;--card:#1c1c1c;--ink:#ededed;--hint:#8f8f8f;--soft:#2a2a2a;--line:1px solid #333;--err:#ededed}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#121212;--card:#1c1c1c;--ink:#ededed;--hint:#8f8f8f;--soft:#2a2a2a;--line:1px solid #333;--err:#ededed}
+*{box-sizing:border-box;margin:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:"Golos Text",system-ui,sans-serif;font-weight:400;background:var(--paper);color:var(--ink);padding:28px 18px 40px;max-width:520px;margin:0 auto;line-height:1.45}
+h1{font-weight:600;font-size:clamp(24px,7vw,30px);line-height:1.15;letter-spacing:-.01em;margin-bottom:6px}
+.sub{color:var(--hint);margin-bottom:20px}
+label{display:block;font-weight:500;font-size:14px;color:var(--hint);margin:24px 0 8px}
+button,input,textarea{font:inherit;color:var(--ink)}
+.jobs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.job{background:var(--card);border:var(--line);border-radius:14px;padding:14px 12px;font-weight:500;cursor:pointer;text-align:left;transition:border-color .2s,background .2s}
+.job span{display:block;font-size:22px;margin-bottom:6px;filter:grayscale(1)}
+.job[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+input,textarea{width:100%;background:var(--card);border:var(--line);border-radius:12px;padding:13px 14px;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--ink)}
+.job:focus-visible,.btn:focus-visible,.pill:focus-visible,#send:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bad{border-color:var(--ink)!important;border-style:dashed!important}
+.msg{color:var(--ink);font-size:14px;min-height:22px;margin-top:14px}
+#send{width:100%;margin-top:8px;padding:16px;border:none;border-radius:14px;background:var(--ink);color:var(--paper);font-weight:500;font-size:16px;cursor:pointer}
+#done{display:none;text-align:center;padding-top:30vh}
+#done b{font-size:48px;display:block;margin-bottom:10px;filter:grayscale(1)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.pill{background:var(--card);border:var(--line);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+.score{display:block;font-size:12px;color:var(--hint);margin-top:6px}
+#game{position:fixed;inset:0;background:var(--paper);display:none;padding:calc(24px + env(safe-area-inset-top,0px)) 18px 24px;z-index:5;overflow:auto}
+#game.on{display:block}
+#game .wrap{max-width:520px;margin:0 auto}
+#ga{position:relative;min-height:330px;background:var(--card);border:var(--line);border-radius:18px;margin:16px 0 18px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;overflow:hidden;transition:border-color .2s}
+#ga.list{justify-content:flex-start;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{border:none;border-radius:12px;padding:11px 16px;font-weight:500;cursor:pointer;background:var(--ink);color:var(--paper)}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.bubble{background:var(--soft);border-radius:16px 16px 16px 4px;padding:13px 15px;font-size:16px;max-width:290px;text-align:left}
+.target{width:110px;height:110px;border-radius:20px}
+.task{position:absolute;background:none;border:none;cursor:pointer}
+#gs{font-weight:500;text-align:center;min-height:26px;line-height:1.6}
+.plus,.fail{font-size:14px;padding:2px 8px;border-radius:999px;border:var(--line)}
+.plus{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#gclose,#gagain{width:100%;display:none;margin-top:10px;padding:15px}
+.aw{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border-radius:12px;padding:10px 12px}
+.aw b{font-size:24px;filter:grayscale(1)}.aw div{flex:1}
+.aw.off{opacity:.35}
+.aw small{color:var(--hint)!important}
+.tbar{width:100%;height:4px;background:var(--soft);border-radius:2px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--ink);animation:shrink linear forwards}
+@keyframes shrink{from{width:100%}to{width:0}}
+.cd{font-size:80px;font-weight:300;animation:fade .6s ease-out}
+@keyframes fade{from{opacity:0;transform:scale(1.15)}}
+#ga.good{border-color:var(--ink)}
+#ga.badf{border-color:var(--hint);border-style:dashed;animation:shk .25s}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:300px}
+.g2{grid-template-columns:1fr 1fr;max-width:240px}
+.hole,.num{aspect-ratio:1;border:var(--line);border-radius:14px;background:var(--paper);cursor:pointer}
+.hole{font-size:30px}.num{font-size:20px;font-weight:500}.num.ok{opacity:.12}
+.pad{aspect-ratio:1;border:var(--line);border-radius:18px;opacity:.3;cursor:pointer;transition:opacity .15s}
+.pad.lit{opacity:1}
+.code{width:100%;text-align:left;font:14px ui-monospace,Menlo,monospace;background:var(--paper);border:var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;white-space:pre}
+.cs{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border-radius:12px;padding:10px 12px;border-left:4px solid var(--cc,var(--c3))}
+.cs>div{flex:1}.cs small{color:var(--hint)}
+.cs b{flex:none;width:12px;height:12px;border-radius:50%;background:var(--cc,var(--c3))}
+.reel{font-size:28px;font-weight:600;min-height:40px;line-height:1.2;color:var(--hint)}
+.reel.win{color:var(--ink)}
+.awd{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border-radius:14px;padding:10px 12px;border:var(--line)}
+.awd .ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#fff;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.awd .ic svg{width:24px;height:24px;fill:currentColor}
+.awd.off .ic{background:var(--soft);color:var(--hint);box-shadow:none}
+.awd .ck{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--c2);border:2px solid var(--paper);display:grid;place-items:center}
+.awd .ck svg{width:10px;height:10px;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.awd .tx{flex:1;min-width:0}.awd .tx b{display:block;font-weight:600;line-height:1.25}.awd .tx small{display:block;color:var(--hint);font-size:12px;line-height:1.3;margin-top:2px}
+.awd .pb{height:5px;border-radius:3px;background:var(--soft);margin-top:7px;overflow:hidden}.awd .pb i{display:block;height:100%;background:var(--tc);border-radius:3px}
+.awd .rw{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--hint)}
+.awd:not(.off) .rw{background:var(--tc);color:#fff}
+body{padding-bottom:104px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:23px;letter-spacing:-.025em}
+.logo svg{width:32px;height:32px;flex:none}
+.pill.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#flt{margin:14px 0 14px}
+.pf{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pc,var(--c3));color:#fff;font-style:normal;font-weight:600;margin-bottom:8px}
+.job b{display:block;font-weight:600}
+.job .gm{display:block;font-size:12px;font-weight:400;color:var(--hint);margin-top:2px}
+.job.locked{opacity:.62;border-style:dashed}.job.locked .pf{background:var(--soft);color:var(--hint)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:4px;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:var(--line)}
+.tab{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border:none;background:none;border-radius:12px;color:var(--hint);font-size:12px;font-weight:500;cursor:pointer}
+.tab svg{width:22px;height:22px;fill:currentColor}
+.tab.on{color:var(--ink);background:var(--soft)}
+.tab small{position:absolute;top:2px;left:calc(50% + 8px);font-size:10px;font-weight:600;background:var(--c4);color:#1a1a1a;border-radius:999px;padding:1px 6px}
+.tab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+body.playing .tabs{display:none}
+#game{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--c1:#ff5a5f;--c2:#2ec27e;--c3:#3d8bfd;--c4:#f5b700}
+.job span,.aw b,#done b{filter:none}
+#form>h1::after{content:"";display:block;width:72px;height:4px;margin-top:12px;border-radius:2px;background:linear-gradient(90deg,var(--c1) 0 25%,var(--c4) 0 50%,var(--c2) 0 75%,var(--c3) 0)}
+.job{border-left:4px solid var(--c3)}
+.job:nth-child(4n+2){border-left-color:var(--c1)}.job:nth-child(4n+3){border-left-color:var(--c2)}.job:nth-child(4n+4){border-left-color:var(--c4)}
+#bal{background:var(--c4);color:#1a1a1a;border-color:var(--c4);font-weight:500}
+.tbar i{background:var(--c3)}
+#ga.good{border-color:var(--c2);box-shadow:0 0 0 3px rgba(46,194,126,.25)}
+#ga.badf{border-color:var(--c1);border-style:solid;box-shadow:0 0 0 3px rgba(255,90,95,.25)}
+.plus{background:var(--c2);border-color:var(--c2);color:#fff}
+.fail{background:var(--c1);border-color:var(--c1);color:#fff}
+.num.ok{opacity:1;background:var(--c2);border-color:var(--c2);color:#fff}
+.aw:not(.off){box-shadow:inset 3px 0 0 var(--c4)}
+.cd{color:var(--c3)}
+.job span:empty,#done b:empty{display:none}
+.aw b:empty{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c3)}
+.aw.off b:empty{background:var(--hint)}
+.hole{font-size:13px!important;font-weight:600;padding:2px}
+#ga.run{padding:10px;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#ga.run.badf{animation:none}
+#ga.mod{padding:12px;gap:10px;justify-content:flex-start;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.mhead{display:flex;align-items:center;gap:14px;width:100%;text-align:left}
+.mhead>div:first-child{flex:1}.mhead b{display:block;font-weight:600}.mhead small{display:block;font-size:12px;color:var(--hint)}
+.mstat{text-align:center;min-width:48px}.mstat b{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.mfeed{display:flex;flex-direction:column;gap:8px;width:100%}
+.slot{display:flex;align-items:center;gap:10px;width:100%;height:60px;padding:0 10px;text-align:left;border:1px dashed var(--soft);border-radius:14px;background:none;cursor:pointer}
+.slot.msgin{border:var(--line);border-left:4px solid var(--c1);background:var(--paper);animation:msgin .18s ease-out}
+.slot.hi{border-left-color:var(--c2)}
+.ava{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:600}
+.mtext{flex:1;min-width:0;line-height:1.25}.mtext b{display:block;font-size:12px;font-weight:500;color:var(--hint)}
+.mtext span{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot em{flex:none;font-style:normal;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--c1);color:#fff}
+.slot.hi em{background:var(--c2)}
+.slot.banned{animation:ban .35s ease-in forwards}
+.slot.wrong{animation:shk .25s;border-color:var(--c1)}.slot.wrong em{background:var(--c1)}
+@keyframes msgin{from{opacity:0;transform:translateY(8px)}}
+@keyframes ban{40%{opacity:1;transform:none;background:rgba(255,90,95,.25)}to{opacity:0;transform:translateX(60px)}}
+#ga.g{padding:12px;gap:10px;justify-content:flex-start;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;--c1:#ff5a5f}
+#ga.over{pointer-events:none}
+.g .time{width:100%;min-height:4px}.g .time small{display:none}
+.g .body{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.g .body button{cursor:pointer}
+.g canvas{display:block;border-radius:14px;touch-action:none}
+.wide{width:100%;padding:14px}
+.no{animation:shk .25s;outline:2px solid var(--c1)}
+/* дизайнер */
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.swatches i{display:block;height:110px;border-radius:16px;margin-bottom:4px}.swatches small{color:var(--hint)}
+#ga .sl{width:100%;margin:0;text-align:left}
+.sl input{appearance:none;-webkit-appearance:none;height:18px;border-radius:9px;border:none;padding:0;margin-top:6px;display:block}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #222}
+.sl input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #222}
+/* менеджер */
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;padding:16px;border-radius:14px;background:#b98a5a}
+.sticky{position:relative;min-height:112px;border:none;border-radius:4px;padding:12px;background:#ffe66d;color:#222!important;text-align:left;box-shadow:0 6px 10px rgba(0,0,0,.25);transform:rotate(-2deg);display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.sticky:nth-child(2){background:#ffb3c7;transform:rotate(2deg)}.sticky:nth-child(3){background:#a8e6ff;transform:rotate(1deg)}.sticky:nth-child(4){background:#bdf2a8;transform:rotate(-1deg)}
+.sticky span{font-size:13px}.sticky b{font-size:19px}
+.sticky.ready{opacity:.45}.sticky.ready::after{content:attr(data-n);position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;background:#222;color:#fff;font-size:13px;display:grid;place-items:center}
+/* другое */
+.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:340px;perspective:700px}
+.flip{position:relative;aspect-ratio:3/4;border:none;background:none;padding:0;transform-style:preserve-3d;transition:transform .3s}
+.flip.up{transform:rotateY(180deg)}.flip.done{opacity:.5}
+.flip span{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.flip .back{background:repeating-linear-gradient(45deg,#4b3fa7 0 6px,#5a4dbd 6px 12px);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.flip .face{transform:rotateY(180deg);background:#fff;border:1px solid #ddd}.flip svg{width:70%}
+/* программист */
+#ga.ide{background:#14161f;color:#e6e6f0;--hint:#8b90a8;--soft:#2a2e40}
+.editor{width:100%;text-align:left;margin:0;padding:10px 10px 10px 34px;border-radius:12px;background:#0c0e15;font:14px/2.1 ui-monospace,Menlo,monospace;color:#8dffb5}.editor li{white-space:pre-wrap;height:2.1em}.editor li::marker{color:#565b73}
+.chips{display:flex;flex-direction:column;gap:8px;width:100%}
+.chip{border:1px solid #3a3f58;border-left:4px solid #7c8cff;border-radius:10px;background:#1f2333;color:#e6e6f0!important;padding:11px;text-align:left;font:14px ui-monospace,Menlo,monospace!important}
+/* повар */
+#ga.diner{background:#fff3e0;color:#3b2616;--hint:#9b7b62;--soft:#f0dcc0}
+.ticket{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%;padding:10px;background:#fff;border:2px dashed #d8b894;border-radius:10px}
+.ticket span{font-size:13px;padding:3px 9px;border-radius:999px;background:#f3e6d4}.ticket .now{background:#3b2616;color:#fff}.ticket .ready{opacity:.35;text-decoration:line-through}
+.plate{display:flex;flex-direction:column-reverse;align-items:center;gap:2px;height:180px;width:200px;border-bottom:7px solid #c9b8a6;border-radius:0 0 50% 50%/0 0 10px 10px}
+.lay,.bun{display:block;flex:none;width:130px;height:18px;border-radius:9px;animation:drop .18s ease-in}
+.bun{width:140px;background:#e0a04c}.bun.bottom{height:20px;border-radius:5px 5px 14px 14px}.bun.top{height:34px;border-radius:70px 70px 8px 8px}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.pantry{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.pantry button{border:1px solid #e4cfb2;border-radius:12px;background:#fff;color:#3b2616!important;padding:10px 4px;font-size:14px}.pantry button:active{transform:scale(.95)}
+.pantry i{display:block;width:34px;height:12px;border-radius:6px;margin:0 auto 5px}
+/* геймдизайнер */
+.map{position:relative;width:100%;max-width:340px;padding:0 18px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;border-radius:12px;background:#35622f}
+.tile{aspect-ratio:1;border:none;border-radius:7px;background:#6cae55;padding:0;overflow:hidden}
+.tile svg{display:block;width:100%;height:100%;transition:transform .18s ease-out}.tile path{fill:none;stroke:#8b6b46;stroke-width:26}.tile.lit path{stroke:#ffd54a}
+.gate{position:absolute;width:14px;height:14px;margin-top:-7px;border-radius:50%}.gate.start{left:0;background:#ffd54a}.gate.flag{right:0;border-radius:2px;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/7px 7px}
+/* врач */
+#ga.ecg{background:#0b211a;color:#dfffee;--hint:#77b79a;--soft:#17392c}
+/* директор */
+.meters{width:100%;display:flex;flex-direction:column;gap:6px}.meters div{display:flex;align-items:center;gap:8px;text-align:left}.meters small{width:70px;color:var(--hint)}.meters span{flex:1;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.meters i{display:block;height:100%;transition:width .35s,background .35s}.meters b{width:30px;font-size:14px;text-align:right}
+.memo{width:100%;min-height:110px;padding:16px;border-radius:6px;background:#fffdf3;color:#222;text-align:left;border-top:6px solid #1f3a5f;box-shadow:0 8px 18px rgba(0,0,0,.18)}.memo small{color:#888}.memo p{font-size:18px;font-weight:500;margin-top:6px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.choice small{display:block;font-weight:400;font-size:11px;opacity:.75;margin-top:4px}
+/* детектив */
+#ga.noir{background:#1d1b24;color:#f1ead9;--hint:#a59c8a;--soft:#34303f}
+.wanted{width:200px;padding:12px;background:#e9dcb5;color:#3a2c14;border-radius:6px;transform:rotate(-2deg)}.wanted small{font-weight:600;letter-spacing:.12em}.wanted svg{display:block;width:100%}
+.suspects{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.sus{border:3px solid transparent;border-radius:12px;padding:6px 6px 0;background:repeating-linear-gradient(#d9d6cc 0 17px,#bbb7aa 17px 19px)}.sus svg{display:block;width:100%}
+.sus.right{border-color:#2ec27e}.sus.wrongsus{border-color:#ff5a5f}
+/* космонавт */
+#ga.space{background:#0d1230;color:#eef0ff;--hint:#8e96c4;--soft:#252c55}
+.xp{display:block;width:180px;height:8px;margin:6px auto;border-radius:4px;background:var(--soft);overflow:hidden}.xp i{display:block;height:100%;background:var(--c4);animation:xp .6s ease-out}@keyframes xp{from{width:0}}
+.lvl{display:block;font-size:12px;font-weight:400;color:var(--hint);margin-top:6px}.lvl i{display:flex;gap:3px;margin-top:3px}.lvl u{width:22px;height:4px;border-radius:2px;background:var(--soft);text-decoration:none}.lvl u.on{background:var(--c4)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-label="tetus">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d8bfd"/><stop offset="1" stop-color="#ff5a5f"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path fill="#fff" d="M13.5 7h4v5.5H23v3.6h-5.5v4.6c0 1.2.5 1.7 1.6 1.7H23V26h-4.6c-3 0-4.9-1.6-4.9-4.7v-5.2H10v-3.6h3.5z"/></svg>
+    <span>tetus</span>
+  </div>
+  <span class="pill" id="bal">Баланс: 0</span>
+</header>
+<main id="form">
+  <h1>Каталог профессий</h1>
+  <p class="sub" id="cnt"></p>
+  <div class="bar" id="flt"><button class="pill on" type="button" data-f="all">Все</button><button class="pill" type="button" data-f="own">Открытые</button><button class="pill" type="button" data-f="lock">Закрытые</button></div>
+  <div class="jobs" id="jobs"></div>
+</main>
+<nav class="tabs" id="tabs">
+  <button class="tab on" id="tabCat" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Каталог</span></button>
+  <button class="tab" id="caseBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10" fill="none" stroke="var(--card)" stroke-width="1.6"/></svg><span>Кейсы</span></button>
+  <button class="tab" id="awBtn" type="button"><svg viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 01-10 0zM3 4h3v2a2 2 0 002 2M21 4h-3v2a2 2 0 01-2 2M10.5 13h3v4h3.5v3H7v-3h3.5z"/></svg><span>Награды</span><small id="awc"></small></button>
+</nav>
+
+<div id="game"><div class="wrap">
+  <h1 id="gt"></h1><p class="sub" id="gi"></p>
+  <div id="ga"></div><p id="gs"></p>
+  <button class="btn alt" id="gagain" type="button">Ещё раз</button>
+  <button class="btn" id="gclose" type="button">Назад</button>
+</div></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+try { tg.ready(); tg.expand(); } catch(e) {}
+try { const c = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim(); tg.setHeaderColor(c); tg.setBackgroundColor(c); } catch(e) {}
+let vacancy = "", scores = {}, curBtn;
+const $ = id => document.getElementById(id);
+const IC = {
+  star: '<path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8l-6.3 3.7 1.6-7.2L2 9.6 9 9z"/>',
+  bolt: '<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',
+  target: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="4"/>',
+  trophy: '<path d="M7 3h10v5a5 5 0 01-10 0zM3 4h3v2a2 2 0 002 2M21 4h-3v2a2 2 0 01-2 2M10.5 13h3v4h3.5v3H7v-3h3.5z"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2"/>',
+  box: '<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.8"/>',
+  case: '<path d="M3 8h18v12H3zM9 8V5h6v3" />',
+  crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>'
+};
+const stat = () => save.stats;
+const topLvl = () => Math.max(1, ...Object.values(save.levels || {}));
+// r — монеты за награду; g и p — цель и прогресс (у наград без них условие проверяет игра)
+const AW = [
+  { id: "first", n: "Первое испытание", d: "Сыграй в любую игру", r: 20, i: "star" },
+  { id: "norm1", n: "Первая норма", d: "Выполни норму в любой игре", r: 30, i: "target", g: 1, p: () => stat().passes },
+  { id: "perfect", n: "Без единой ошибки", d: "Выполни норму без ошибок", r: 50, i: "target", g: 1, p: () => stat().perfect },
+  { id: "case1", n: "Первый кейс", d: "Открой любой кейс", r: 30, i: "box", g: 1, p: () => stat().cases },
+  { id: "rich", n: "Богач", d: "Накопи 500 монет", r: 50, i: "coin", g: 500, p: () => stat().max },
+  { id: "vac1", n: "Новая профессия", d: "Выиграй вакансию в кейсе", r: 100, i: "case", g: 1, p: () => save.jobs.length },
+  { id: "clean", n: "Идеальная чистка", d: "Модератор: 10+ нарушителей без ошибок", r: 100, i: "bolt" },
+  { id: "eye", n: "Глаз-алмаз", d: "Дизайнер: точность 92% и выше", r: 100, i: "target" },
+  { id: "boss", n: "Трудоголик", d: "Менеджер: 5 досок без ошибок", r: 100, i: "case" },
+  { id: "flash", n: "Молния", d: "Другое: все пары быстрее 25 секунд", r: 100, i: "bolt" },
+  { id: "norm10", n: "Профессионал", d: "Выполни норму 10 раз", r: 150, i: "trophy", g: 10, p: () => stat().passes },
+  { id: "multi", n: "Универсал", d: "Выполни норму в 4 разных вакансиях", r: 150, i: "case", g: 4, p: () => stat().passedJobs.length },
+  { id: "lvl5", n: "Растём", d: "Достигни 5 уровня в любой вакансии", r: 150, i: "star", g: 5, p: topLvl },
+  { id: "perfect5", n: "Перфекционист", d: "Выполни норму без ошибок 5 раз", r: 200, i: "target", g: 5, p: () => stat().perfect },
+  { id: "case10", n: "Коллекционер", d: "Открой 10 кейсов", r: 200, i: "box", g: 10, p: () => stat().cases },
+  { id: "rich2", n: "Миллионер", d: "Накопи 2000 монет", r: 300, i: "coin", g: 2000, p: () => stat().max },
+  { id: "norm30", n: "Ветеран", d: "Выполни норму 30 раз", r: 400, i: "trophy", g: 30, p: () => stat().passes },
+  { id: "lvl10", n: "Мастер", d: "Достигни 10 уровня в любой вакансии", r: 400, i: "trophy", g: 10, p: topLvl },
+  { id: "vacAll", n: "Мастер на все руки", d: "Открой все вакансии из кейсов", r: 600, i: "crown", get g() { return Object.keys(VAC).length; }, p: () => save.jobs.length },
+  { id: "lvl15", n: "Эксперт", d: "Достигни 15 уровня в любой вакансии", r: 500, i: "trophy", g: 15, p: topLvl },
+  { id: "lvl30", n: "Легенда", d: "Достигни максимального 30 уровня", r: 1500, i: "crown", g: 30, p: topLvl }
+];
+const AWID = Object.fromEntries(AW.map(x => [x.id, x]));
+const GIFT = 10000000000000; // разовая выдача монет на баланс
+let save = { coins: 0, awards: [], jobs: [], levels: {}, progress: {}, pts: {}, stats: { games: 0, passes: 0, perfect: 0, cases: 0, max: 0, passedJobs: [] } };
+const fromLocal = () => { try { return localStorage.getItem("save"); } catch(e) { return null; } };
+function applySave(v) { try { if (v) save = JSON.parse(v); } catch(e) {} save.jobs = save.jobs || []; save.levels = save.levels || {}; save.progress = save.progress || {}; save.pts = save.pts || {}; save.awards = save.awards || []; save.stats = Object.assign({ games: 0, passes: 0, perfect: 0, cases: 0, max: 0, passedJobs: [] }, save.stats); if (!save.gift) { save.gift = 1; save.coins += GIFT; store(); } drawBar(); drawJobs(); drawLevels(); }
+function load() { try { tg.CloudStorage.getItem("save", (e, v) => applySave(v || fromLocal())); } catch(e) { applySave(fromLocal()); } }
+function store() {
+  const v = JSON.stringify(save);
+  try { tg.CloudStorage.setItem("save", v); } catch(e) {}
+  try { localStorage.setItem("save", v); } catch(e) {}
+}
+function drawBar() {
+  $("bal").textContent = "Баланс: " + save.coins.toLocaleString("ru-RU");
+  $("awc").textContent = save.awards.length + "/" + AW.length;
+}
+function setTab(id) { ["tabCat", "caseBtn", "awBtn"].forEach(t => $(t).classList.toggle("on", t === id)); document.body.classList.remove("playing"); }
+$("tabCat").onclick = () => { if (opening) return; $("game").classList.remove("on"); $("gagain").style.display = "none"; setTab("tabCat"); window.scrollTo(0, 0); };
+function give(id, got) {
+  const a = AWID[id];
+  if (!a || save.awards.includes(id)) return;
+  save.awards.push(id); save.coins += a.r;
+  got.push(a.n + " (+" + a.r + " монет)");
+}
+function checkAwards(got) {
+  stat().max = Math.max(stat().max || 0, save.coins);
+  for (const a of AW) if (a.p && !save.awards.includes(a.id) && a.p() >= a.g) give(a.id, got);
+  stat().max = Math.max(stat().max, save.coins);
+}
+const tierCol = r => r < 100 ? "var(--c3)" : r < 200 ? "var(--c2)" : r < 500 ? "var(--c4)" : "var(--c1)";
+$("awBtn").onclick = () => {
+  if (opening) return; setTab("awBtn");
+  const have = save.awards.length, sum = AW.filter(a => save.awards.includes(a.id)).reduce((t, a) => t + a.r, 0);
+  $("gt").textContent = "Награды"; $("gi").textContent = "Получено " + have + " из " + AW.length + ". За каждую награду дают монеты. Заработано: " + sum + ".";
+  $("ga").className = "list"; $("ga").style.background = ""; $("ga").onclick = null; $("gs").textContent = "";
+  const frac = a => a.p ? Math.min(1, a.p() / a.g) : 0;
+  const ord = AW.slice().sort((x, y) => (save.awards.includes(x.id) - save.awards.includes(y.id)) || (frac(y) - frac(x)));
+  $("ga").innerHTML = ord.map(a => {
+    const on = save.awards.includes(a.id), pr = a.p ? Math.min(a.p(), a.g) : 0;
+    return `<div class="awd ${on ? "" : "off"}" style="--tc:${tierCol(a.r)}">
+      <div class="ic"><svg viewBox="0 0 24 24">${IC[a.i]}</svg>${on ? '<span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>' : ""}</div>
+      <div class="tx"><b>${a.n}</b><small>${a.d}</small>${a.p && !on ? `<div class="pb"><i style="width:${pr / a.g * 100}%"></i></div><small>${pr} из ${a.g}</small>` : ""}</div>
+      <span class="rw">+${a.r}</span></div>`;
+  }).join("");
+  $("gclose").style.display = "block"; $("game").classList.add("on");
+};
+const rnd = n => Math.floor(Math.random() * n);
+let actx, streak = 0, mistakes = 0;
+const FINE = 10; // штраф монетами за одну ошибку
+const MAXLVL = 30;
+const LVL_BONUS = 100; // монет за новый уровень умножается на номер уровня
+const LVLPTS = 60;   // очков на один уровень
+const PTS_PASS = 20, PTS_CLEAN = 5, PTS_FAIL = 2; // очки: за норму, бонус за игру без ошибок, за неудачную попытку
+const ptsOf = v => (save.pts && save.pts[v]) || 0;
+let lvl = 1, hard = 0; // сложность растёт плавно: 0 на первом уровне, 4 на последнем
+const R = Math.round;
+const sec = n => n + " секунд" + (n % 10 === 1 && n % 100 !== 11 ? "у" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "ы" : "");
+const levelOf = v => Math.min(MAXLVL, (save.levels && save.levels[v]) || 1);
+function drawLevels() {
+  document.querySelectorAll(".job:not(.locked)").forEach(b => {
+    let s = b.querySelector(".lvl");
+    if (!s) { s = document.createElement("small"); s.className = "lvl"; b.appendChild(s); }
+    const n = levelOf(b.dataset.v);
+    const pt = ptsOf(b.dataset.v), full = n >= MAXLVL;
+    s.innerHTML = `Уровень ${n} из ${MAXLVL} · ${full ? "максимум" : "очки " + pt + "/" + LVLPTS}<i><u style="width:100%;background:linear-gradient(90deg,var(--c4) ${full ? 100 : pt / LVLPTS * 100}%,var(--soft) 0)"></u></i>`;
+  });
+}
+function beep(f, d, type = "sine", v = .15, at = 0) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d);
+  } catch(e) {}
+}
+function hit(good) {
+  const a = $("ga");
+  a.classList.remove("good", "badf"); void a.offsetWidth; a.classList.add(good ? "good" : "badf");
+  setTimeout(() => a.classList.remove("good", "badf"), 300);
+  streak = good ? streak + 1 : 0;
+  beep(good ? 700 + Math.min(streak, 8) * 60 : 150, good ? .12 : .25, good ? "sine" : "square");
+  if (!good) mistakes++;
+  $("gs").textContent = !good ? "Ошибка: −" + FINE + " монет" : streak >= 3 ? "Серия ×" + streak : "";
+  try { tg.HapticFeedback.impactOccurred(good ? "light" : "heavy"); } catch(e) {}
+}
+const BAR = (T, lab) => `<small style="font-weight:800">${lab || ""}</small><div class="tbar"><i style="animation-duration:${T}ms"></i></div>`;
+
+const games = {
+  "Модератор": ["Бан-хаммер", k => `Бань сообщения с меткой «Спам», не трогай «Привет». 30 секунд. Норма по чистым банам: ${10 + R(k * 3)}.`, modchat],
+  "Дизайнер": ["Подбор цвета", k => `Двигай ползунки, пока твой цвет не совпадёт с цветом клиента. 5 макетов по ${sec(R(20 - k * 2)).replace(/у$/, "е")}. Норма: точность ${85 + R(k)}%.`, colorMatch],
+  "Менеджер": ["Дедлайны", k => `Нажимай задачи от самой срочной к несрочной. 5 досок, время на каждую: ${sec(R(9 - k))}. Норма: 4 без ошибок.`, deadlines],
+  "Другое": ["Найди пару", k => `Открой все 8 пар карточек за ${sec(R(45 - k * 4))}.`, memory]
+};
+
+function openGame(v, btn) {
+  curBtn = btn; document.body.classList.add("playing");
+  const [t, i, fn] = games[v];
+  lvl = levelOf(v); hard = (lvl - 1) * 5 / (MAXLVL - 1);
+  $("gt").textContent = t; $("gi").textContent = "Уровень " + lvl + " из " + MAXLVL + ". " + (typeof i === "function" ? i(hard) : i) + (hard ? " Награда +" + R(hard * 20) + "%." : "");
+  $("gagain").textContent = "Ещё раз";
+  $("ga").innerHTML = ""; $("ga").className = ""; $("ga").onclick = null; $("ga").style.background = ""; $("gs").textContent = "";
+  $("gclose").style.display = "none";
+  $("game").classList.add("on");
+  $("gagain").style.display = "none"; streak = 0; mistakes = 0;
+  let c = 3;
+  (function tick() {
+    if (c === 0) { $("ga").innerHTML = ""; return fn(finish); }
+    $("ga").innerHTML = `<b class="cd">${c}</b>`;
+    beep(c === 1 ? 880 : 520, .15);
+    c--; setTimeout(tick, 700);
+  })();
+}
+function finish(text, coins, award, pass) {
+  coins = Math.round(coins * (1 + hard * .2));
+  const fine = pass ? Math.min(coins, mistakes * FINE) : 0;
+  coins = pass ? coins - fine : 0;
+  scores[vacancy] = "уровень " + lvl + ": " + text + (pass ? " (норма выполнена)" : " (норма не выполнена)");
+  const got = [];
+  save.coins += coins;
+  const stt = stat(); stt.games++;
+  if (pass) { stt.passes++; if (!mistakes) stt.perfect++; if (!stt.passedJobs.includes(vacancy)) stt.passedJobs.push(vacancy); }
+  give("first", got); give(award, got);
+  let up = false, gain = 0, lvlBonus = 0, pts = ptsOf(vacancy);
+  if (lvl < MAXLVL) {
+    gain = pass ? PTS_PASS + (mistakes ? 0 : PTS_CLEAN) : PTS_FAIL;
+    pts += gain;
+    if (pts >= LVLPTS) { pts -= LVLPTS; up = true; save.levels[vacancy] = lvl + 1; $("gagain").textContent = "Уровень " + (lvl + 1); lvlBonus = LVL_BONUS * (lvl + 1); save.coins += lvlBonus; }
+    save.pts[vacancy] = pts;
+  }
+  checkAwards(got);
+  store(); drawBar(); drawLevels();
+  $("gs").innerHTML = "Результат: " + text + (pass ? "<br><span class='plus'>Норма выполнена! +" + coins + " монет</span>" + (fine ? "<br>Ошибок: " + mistakes + ", вычтено " + fine + " монет" : "") : "<br><span class='fail'>Норма не выполнена, 0 монет</span>") + (lvl >= MAXLVL ? (pass ? "<br>Это максимальный уровень" : "") : "<br>Очки уровня: +" + gain + (up ? "<br><b>Открыт уровень " + (lvl + 1) + "!</b><br><span class='plus'>Награда за уровень: +" + lvlBonus + " монет</span>" : " (" + pts + " из " + LVLPTS + ")") + "<span class='xp'><i style='width:" + (up ? 100 : pts / LVLPTS * 100) + "%'></i></span>") + (got.length ? "<br>Новая награда: " + got.join(", ") : "");
+  $("gclose").style.display = "block"; $("gagain").style.display = "block";
+  if (pass) [523, 659, 784, 1047].forEach((f, i) => beep(f, .2, "triangle", .2, i * .12));
+  else [300, 220].forEach((f, i) => beep(f, .3, "sawtooth", .12, i * .25));
+  let s = curBtn.querySelector(".score");
+  if (!s) { s = document.createElement("small"); s.className = "score"; curBtn.appendChild(s); }
+  s.textContent = text;
+  try { tg.HapticFeedback.notificationOccurred("success"); } catch(e) {}
+}
+$("gclose").onclick = () => { $("game").classList.remove("on"); $("gagain").style.display = "none"; setTab("tabCat"); };
+$("gagain").onclick = () => openGame(vacancy, curBtn);
+
+
+
+
+
+$("jobs").addEventListener("click", ev => {
+  const b = ev.target.closest(".job"); if (!b) return;
+  if (b.classList.contains("locked")) { openCases(true); $("gs").textContent = "Профессия «" + b.dataset.v + "» выпадает из кейсов."; return; }
+  document.querySelectorAll(".job").forEach(x => x.setAttribute("aria-pressed", "false"));
+  b.setAttribute("aria-pressed", "true");
+  vacancy = b.dataset.v;
+  openGame(vacancy, b);
+  try { tg.HapticFeedback.selectionChanged(); } catch(e) {}
+});
+
+
+
+
+
+const VAC = {
+  "Курьер": ["Доставка", "Беги с посылкой и перепрыгивай препятствия: нажимай на экран. 3 жизни. Монеты ×1,5. Норма: 10 препятствий.", runner],
+  "Программист": ["Собери программу", k => `Нажимай строки кода в правильном порядке. 4 программы за ${sec(R(60 - k * 5))}. Норма: 3.`, codeOrder],
+  "Повар": ["Бургерная", k => `Собирай бургеры по чеку снизу вверх. Время: ${sec(R(45 - k * 3))}. Норма: 4 заказа.`, burger],
+  "Блогер": ["Прямой эфир", k => `Веди пальцем и лови сердца (звезда даёт 3 лайка), обходи «хейт». 30 секунд. Норма по лайкам: ${15 + R(k * 3)}.`, likes],
+  "Геймдизайнер": ["Редактор уровней", k => `Поворачивай плитки, чтобы дорога дошла до флага. 3 уровня за ${sec(R(75 - k * 6))}. Норма: 2.`, pipes],
+  "Врач": ["Кардиомонитор", "Нажимай на экран монитора, когда пик пульса пересекает белую линию. 20 ударов. Норма: 14.", pulse],
+  "Директор": ["Кабинет директора", k => `Принимай 10 решений и не дай деньгам, команде и клиентам упасть ниже ${20 + R(k * 3)}.`, boss],
+  "Детектив": ["Опознание", k => `Запомни лицо за ${R((4 - k * .5) * 10) / 10} секунды и найди его среди шести. 6 дел. Норма: 4.`, lineup],
+  "Космонавт": ["Стыковка", "Держи палец там, куда лететь. Облетай космический мусор и замри в кольце станции. 3 модуля за 45 секунд. Норма: 2.", docking]
+};
+Object.assign(VAC, {
+  "Бухгалтер": ["Сверка счетов", "Выбирай верный ответ в примерах. 10 примеров за 40 секунд. Норма: 7.", accountant],
+  "Музыкант": ["Ритм", k => `Запомни мелодию из цветных кнопок и повтори её. Норма: ${5 + R(k * 1.5)} раундов.`, musician],
+  "Переводчик": ["Перевод", "Выбирай правильный перевод слова. 10 слов за 35 секунд. Норма: 7.", translator],
+  "Библиотекарь": ["Книжная полка", k => `Нажимай номера книг по порядку от 1. Время: ${sec(R(22 - k * 1.5))}.`, librarian],
+  "Пилот": ["Взлёт", k => `Жми, как только кнопка станет зелёной, быстрее ${R(550 - k * 40)} мс. 6 заходов. Норма: 4.`, pilot],
+  "Фермер": ["Урожай", k => `Собирай красные спелые плоды, зелёные не трогай. 25 секунд. Норма: ${12 + R(k * 2)}.`, farmer],
+  "Корректор": ["Корректура", "Найди лишнюю букву среди похожих. 8 строк за 30 секунд. Норма: 6.", proofreader],
+  "Аналитик": ["Закономерность", "Продолжи ряд чисел. 10 рядов за 40 секунд. Норма: 7.", analyst],
+  "Художник": ["Цвета", "Выбери цвет, которым написано слово, а не само слово. 10 слов за 25 секунд. Норма: 7.", painter],
+  "Кассир": ["Пересчёт", "Запомни, сколько точек мигнуло. 10 раз за 50 секунд. Норма: 7.", cashier],
+  "Почтальон": ["Сортировка", "Отправляй письма и посылки в нужный ящик. 12 штук за 30 секунд. Норма: 9.", postman],
+  "Строитель": ["Кладка", k => `Жми, когда полоска в зелёной зоне. 8 кирпичей. Норма: 6. Зона: ${R(30 - k * 2.5)}%.`, builder],
+  "Секретарь": ["Печать", k => `Набери 6 слов за ${sec(R(35 - k * 3))}.`, secretary]
+});
+for (const [n, v] of Object.entries(VAC)) games[n] = v;
+
+const CASES = [
+  { name: "Мини-кейс", price: 30, col: "var(--hint)", chance: .35, vac: ["Бухгалтер", "Музыкант", "Переводчик", "Библиотекарь", "Кассир", "Художник"],
+    coins: [[10, 40], [20, 28], [30, 18], [60, 9], [120, 5]] },
+  { name: "Обычный кейс", price: 100, col: "var(--c3)", chance: .20, vac: ["Курьер", "Программист", "Повар", "Бухгалтер", "Почтальон", "Фермер", "Секретарь"],
+    coins: [[30, 40], [60, 28], [100, 18], [150, 9], [300, 5]] },
+  { name: "Редкий кейс", price: 300, col: "var(--c2)", chance: .30, vac: ["Блогер", "Геймдизайнер", "Врач", "Музыкант", "Переводчик", "Аналитик", "Корректор", "Строитель"],
+    coins: [[100, 40], [200, 28], [300, 17], [500, 10], [900, 5]] },
+  { name: "Легендарный кейс", price: 1000, col: "var(--c4)", chance: .45, vac: ["Директор", "Детектив", "Космонавт", "Пилот"],
+    coins: [[300, 38], [700, 28], [1000, 17], [1600, 11], [3500, 6]] },
+  { name: "Мифический кейс", price: 5000, col: "var(--c1)", chance: .60, vac: ["Директор", "Детектив", "Космонавт", "Врач", "Геймдизайнер", "Пилот", "Аналитик"],
+    coins: [[1500, 38], [3500, 28], [5000, 17], [8000, 11], [20000, 6]] }
+];
+
+const BASE = ["Модератор", "Дизайнер", "Менеджер", "Другое"];
+let flt = "all";
+function drawJobs() {
+  const names = [...BASE, ...Object.keys(VAC)], own = n => BASE.includes(n) || save.jobs.includes(n);
+  const have = names.filter(own).length;
+  $("cnt").textContent = "Открыто " + have + " из " + names.length + ". Выбери профессию и пройди испытание. Закрытые выпадают из кейсов.";
+  $("jobs").innerHTML = names.map((n, i) => [n, i]).filter(([n]) => flt === "all" || (flt === "own") === own(n)).map(([n, i]) =>
+    `<button class="job ${own(n) ? "" : "locked"}" type="button" aria-pressed="false" data-v="${n}" style="--pc:var(--c${i % 4 + 1})"><i class="pf">${n[0]}</i><b>${n}</b><small class="gm">${own(n) ? games[n][0] : "Выпадает из кейса"}</small></button>`).join("");
+  drawLevels();
+}
+$("flt").onclick = e => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  flt = b.dataset.f; document.querySelectorAll("#flt .pill").forEach(x => x.classList.toggle("on", x === b)); drawJobs();
+};
+
+function rollCase(c) {
+  if (Math.random() < c.chance) {
+    const n = c.vac[rnd(c.vac.length)];
+    return save.jobs.includes(n)
+      ? { coins: Math.round(c.price / 2), text: "Дубликат вакансии «" + n + "»: +" + Math.round(c.price / 2) + " монет" }
+      : { job: n, text: "Новая вакансия «" + n + "»!" };
+  }
+  let r = rnd(100);
+  for (const [v, w] of c.coins) { if (r < w) return { coins: v, text: "+" + v + " монет" }; r -= w; }
+  return { coins: c.coins[0][0], text: "+" + c.coins[0][0] + " монет" };
+}
+
+let opening = false;
+function openCases(keepMsg) {
+  setTab("caseBtn");
+  $("gt").textContent = "Кейсы"; $("gi").textContent = "Открывай кейсы за монеты: можно выиграть монеты или новую вакансию. У тебя " + save.coins + " монет.";
+  $("ga").className = "list"; $("ga").style.background = ""; $("ga").onclick = null; if (!keepMsg) $("gs").textContent = "";
+  $("ga").innerHTML = CASES.map((c, i) => {
+    const lo = c.coins[0][0], hi = c.coins[c.coins.length - 1][0];
+    return `<div class="cs" style="--cc:${c.col}"><b></b><div><div style="font-weight:800">${c.name}</div><small>Монеты ${lo}–${hi} · вакансия ${Math.round(c.chance * 100)}%</small></div>
+      <button class="btn" data-i="${i}" ${save.coins < c.price ? "disabled" : ""}>${c.price} монет</button></div>`;
+  }).join("");
+  $("ga").querySelectorAll("button[data-i]").forEach(b => b.onclick = () => openCase(CASES[b.dataset.i]));
+  $("gclose").style.display = "block"; $("game").classList.add("on");
+}
+function openCase(c) {
+  if (opening || save.coins < c.price) return;
+  opening = true;
+  save.coins -= c.price; store(); drawBar();
+  const res = rollCase(c);
+  const pool = c.coins.map(x => "+" + x[0]).concat(c.vac);
+  $("gclose").style.display = "none"; $("gs").textContent = "";
+  $("ga").className = ""; $("ga").style.setProperty("--cc", c.col);
+  $("ga").innerHTML = `<small style="color:var(--hint)">${c.name}</small><div class="reel" id="reel">...</div>`;
+  let i = 0;
+  const iv = setInterval(() => {
+    $("reel").textContent = pool[rnd(pool.length)];
+    beep(300 + (i++ % 6) * 60, .05, "square", .04);
+  }, 90);
+  setTimeout(() => {
+    clearInterval(iv);
+    const got = [];
+    if (res.coins) save.coins += res.coins;
+    if (res.job) { save.jobs.push(res.job); drawJobs(); drawLevels(); }
+    stat().cases++; checkAwards(got);
+    store(); drawBar();
+    $("reel").classList.add("win"); $("reel").textContent = res.text;
+    [523, 659, 784].forEach((f, k) => beep(f, .2, "triangle", .15, k * .1));
+    try { tg.HapticFeedback.notificationOccurred("success"); } catch(e) {}
+    opening = false;
+    setTimeout(() => {
+      openCases(true);
+      $("gs").innerHTML = "Выпало: " + res.text + (got.length ? "<br>Новая награда: " + got.join(", ") : "");
+    }, 1500);
+  }, 1800);
+}
+$("caseBtn").onclick = () => { if (!opening) openCases(); };
+
+function accountant(done) {
+  const S = stage(done, "acc", "Сверка счетов", [["пример", "1/10"], ["верно", 0], ["секунд", 40]]);
+  let n = 0, ok = 0;
+  const end = () => S.end(ok + " из 10 верно", ok * 15, null, ok >= 7);
+  const next = () => {
+    const m = 10 + R(hard * 15), a = 10 + rnd(m * 4), b = 10 + rnd(m * 4), plus = rnd(2) === 1;
+    const x = plus ? a + b : Math.abs(a - b), y = plus ? a : Math.max(a, b), z = plus ? b : Math.min(a, b), w = new Set();
+    while (w.size < 3) { const d = x + (rnd(2) ? 1 : -1) * (1 + rnd(12)); if (d !== x && d >= 0) w.add(d); }
+    S.stat(0, n + 1 + "/10"); S.note("Выбери верный ответ");
+    S.body.innerHTML = `<div class="bubble" style="font-size:28px;font-weight:600;max-width:none;text-align:center">${y} ${plus ? "+" : "−"} ${z} = ?</div><div class="grid g2">${shuffle([x, ...w]).map(v => `<button type="button" class="num" data-v="${v}">${v}</button>`).join("")}</div>`;
+    els(".num").forEach(btn => btn.onclick = () => {
+      const good = +btn.dataset.v === x; hit(good); if (good) S.stat(1, ++ok);
+      if (++n === 10) return end(); next();
+    });
+  };
+  next(); S.clock(40, 2, end);
+}
+
+function musician(done) {
+  const S = stage(done, "band", "Ритм", [["раунд", 1]]);
+  const COL = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)"], F = [262, 330, 392, 523], need = 5 + R(hard * 1.5);
+  S.body.innerHTML = `<div class="grid g2">${COL.map((c, i) => `<button type="button" class="pad" data-i="${i}" style="background:${c}"></button>`).join("")}</div>`;
+  const pads = els(".pad"); let seq = [], k = 0, lock = true;
+  const flash = i => { pads[i].classList.add("lit"); beep(F[i], .25); S.after(280, () => pads[i].classList.remove("lit")); };
+  const finish = () => { const full = seq.length - 1; S.end("раундов: " + full, full * 18, null, full >= need); };
+  const round = () => {
+    seq.push(rnd(4)); S.stat(0, seq.length); lock = true; k = 0; S.note("Смотри и запоминай");
+    const gap = R(650 - hard * 60);
+    seq.forEach((v, j) => S.after(600 + j * gap, () => flash(v)));
+    S.after(600 + seq.length * gap, () => { lock = false; S.note("Твой ход: повтори"); });
+  };
+  pads.forEach(b => b.onclick = () => {
+    if (lock) return;
+    const i = +b.dataset.i; flash(i);
+    if (i !== seq[k]) { hit(false); lock = true; return S.after(500, finish); }
+    hit(true);
+    if (++k === seq.length) { if (seq.length >= 10) { seq.push(0); return finish(); } lock = true; S.after(700, round); }
+  });
+  S.after(400, round);
+}
+
+function translator(done) {
+  const S = stage(done, "tr", "Перевод", [["слово", "1/10"], ["верно", 0], ["секунд", 35]]);
+  const W = [["собака", "dog"], ["дом", "house"], ["книга", "book"], ["вода", "water"], ["солнце", "sun"], ["друг", "friend"], ["окно", "window"], ["яблоко", "apple"], ["дорога", "road"], ["ночь", "night"], ["город", "city"], ["письмо", "letter"], ["рыба", "fish"], ["зима", "winter"], ["стол", "table"], ["птица", "bird"]];
+  let n = 0, ok = 0;
+  const end = () => S.end(ok + " из 10 верно", ok * 14, null, ok >= 7);
+  const next = () => {
+    const q = shuffle(W), a = q[0], opts = shuffle(q.slice(0, hard > 2 ? 4 : 3).map(x => x[1]));
+    S.stat(0, n + 1 + "/10"); S.note("Выбери перевод");
+    S.body.innerHTML = `<div class="bubble" style="font-size:28px;font-weight:600;max-width:none;text-align:center">${a[0]}</div><div class="row">${opts.map(v => `<button type="button" class="btn alt opt" data-v="${v}">${v}</button>`).join("")}</div>`;
+    els(".opt").forEach(btn => btn.onclick = () => {
+      const good = btn.dataset.v === a[1]; hit(good); if (good) S.stat(1, ++ok);
+      if (++n === 10) return end(); next();
+    });
+  };
+  next(); S.clock(35, 2, end);
+}
+
+const QB = "font-size:26px;font-weight:600;max-width:none;text-align:center";
+function quiz(done, cls, title, secs, rounds, norm, per, make) {
+  const S = stage(done, cls, title, [["раунд", "1/" + rounds], ["верно", 0], ["секунд", secs]]);
+  let n = 0, ok = 0;
+  const end = () => S.end(ok + " из " + rounds + " верно", ok * per, null, ok >= norm);
+  const next = () => {
+    const q = make(); S.stat(0, n + 1 + "/" + rounds); S.note(q.note);
+    const show = () => {
+      S.body.innerHTML = `<div class="bubble" style="${QB}">${q.ask || q.html}</div><div class="row">${q.opts.map(o => `<button type="button" class="btn alt opt" data-g="${o.g ? 1 : ""}">${o.t}</button>`).join("")}</div>`;
+      els(".opt").forEach(b => b.onclick = () => { const good = !!b.dataset.g; hit(good); if (good) S.stat(1, ++ok); if (++n === rounds) return end(); next(); });
+    };
+    if (q.hide) { S.body.innerHTML = `<div class="bubble" style="${QB}">${q.html}</div>`; S.after(q.hide, show); } else show();
+  };
+  next(); S.clock(secs, 2, end);
+}
+function analyst(done) { return quiz(done, "an", "Закономерность", 40, 10, 7, 15, () => {
+  const d = 2 + rnd(4 + R(hard * 2)), a = rnd(10), x = a + 4 * d, w = new Set();
+  while (w.size < 3) { const v = x + (rnd(2) ? 1 : -1) * (1 + rnd(d + 2)); if (v !== x) w.add(v); }
+  return { note: "Какое число дальше?", html: [0, 1, 2, 3].map(i => a + i * d).join(", ") + ", ?", opts: shuffle([x, ...w]).map(v => ({ t: v, g: v === x })) };
+}); }
+function painter(done) { return quiz(done, "art", "Цвета", 25, 10, 7, 15, () => {
+  const N = [["красный", "var(--c1)"], ["зелёный", "var(--c2)"], ["синий", "var(--c3)"], ["жёлтый", "var(--c4)"]], w = rnd(4), c = (w + 1 + rnd(3)) % 4;
+  return { note: "Выбери цвет шрифта, а не слово", html: `<span style="color:${N[c][1]}">${N[w][0]}</span>`, opts: N.map((o, i) => ({ t: o[0], g: i === c })) };
+}); }
+function cashier(done) { return quiz(done, "kas", "Пересчёт", 50, 10, 7, 15, () => {
+  const n = 3 + rnd(5 + R(hard)), w = new Set([n]);
+  while (w.size < 4) w.add(Math.max(1, n + rnd(5) - 2));
+  return { note: "Запомни, сколько точек", html: "● ".repeat(n), ask: "Сколько было точек?", hide: R(1100 - hard * 100), opts: shuffle([...w]).map(v => ({ t: v, g: v === n })) };
+}); }
+function postman(done) { return quiz(done, "post", "Сортировка", 30, 12, 9, 12, () => {
+  const L = ["конверт", "открытка", "счёт", "приглашение", "квитанция", "письмо"], P = ["коробка", "ящик", "чемодан", "рюкзак", "тюк", "мешок"], l = rnd(2) === 1;
+  return { note: "Куда это отправить?", html: (l ? L : P)[rnd(6)], opts: [{ t: "Письма", g: l }, { t: "Посылки", g: !l }] };
+}); }
+
+function librarian(done) {
+  const N = hard > 2.5 ? 12 : 9, T = R(22 - hard * 1.5), S = stage(done, "lib", "Книжная полка", [["номер", "1/" + N], ["секунд", T]]), t0 = performance.now();
+  let k = 1;
+  S.note("Нажимай номера по порядку");
+  S.body.innerHTML = `<div class="grid">${shuffle([...Array(N)].map((_, i) => i + 1)).map(v => `<button type="button" class="num" data-v="${v}">${v}</button>`).join("")}</div>`;
+  els(".num").forEach(b => b.onclick = () => {
+    if (+b.dataset.v !== k) return hit(false);
+    hit(true); b.classList.add("ok"); k++; S.stat(0, Math.min(k, N) + "/" + N);
+    if (k > N) S.end("все книги за " + R((performance.now() - t0) / 1000) + " с", 120, null, true);
+  });
+  S.clock(T, 1, () => S.end((k - 1) + " из " + N, (k - 1) * 10, null, false));
+}
+
+function pilot(done) {
+  const S = stage(done, "pil", "Взлёт", [["заход", "1/6"], ["мс", "—"]]), need = R(550 - hard * 40);
+  let r = 0, ok = 0, t0 = 0, green = false, lock = true, tmr;
+  S.body.innerHTML = `<button type="button" class="btn wide" id="go" style="height:160px;font-size:20px"></button>`;
+  const go = el("#go");
+  const arm = () => {
+    green = false; lock = false; go.style.background = "var(--c1)"; go.textContent = "Жди зелёного"; S.stat(0, r + 1 + "/6");
+    tmr = S.after(900 + rnd(2200), () => { green = true; t0 = performance.now(); go.style.background = "var(--c2)"; go.textContent = "ЖМИ!"; });
+  };
+  go.onclick = () => {
+    if (lock) return; lock = true; clearTimeout(tmr);
+    if (!green) { hit(false); go.textContent = "Рано!"; }
+    else { const ms = Math.round(performance.now() - t0), good = ms <= need; S.stat(1, ms); hit(good); if (good) ok++; go.textContent = ms + " мс"; }
+    if (++r === 6) return S.end(ok + " из 6 быстрее " + need + " мс", ok * 30, null, ok >= 4);
+    S.after(900, arm);
+  };
+  S.note("Жми, когда кнопка позеленеет"); arm();
+}
+
+function farmer(done) {
+  const need = 12 + R(hard * 2), S = stage(done, "farm", "Урожай", [["собрано", "0/" + need], ["секунд", 25]]);
+  let got = 0;
+  S.body.innerHTML = `<div class="grid">${[...Array(9)].map(() => '<button type="button" class="hole"></button>').join("")}</div>`;
+  const cells = els(".hole"), clear = b => { b.dataset.k = ""; b.style.background = ""; b.textContent = ""; };
+  cells.forEach(b => b.onclick = () => {
+    if (!b.dataset.k) return;
+    const ripe = b.dataset.k === "r"; clear(b); hit(ripe);
+    if (ripe && ++got >= need) return S.end(got + " спелых плодов", got * 8, null, true);
+    S.stat(0, got + "/" + need);
+  });
+  const tick = () => {
+    const b = cells[rnd(9)], ripe = Math.random() < .7;
+    if (!b.dataset.k) { b.dataset.k = ripe ? "r" : "g"; b.style.background = ripe ? "var(--c1)" : "var(--c2)"; b.textContent = ripe ? "спелый" : "зелёный"; S.after(R(950 - hard * 60), () => clear(b)); }
+    S.after(R(600 - hard * 40), tick);
+  };
+  S.note("Красные собирай, зелёные не трогай"); tick();
+  S.clock(25, 1, () => S.end(got + " из " + need, got * 8, null, false));
+}
+
+function proofreader(done) {
+  const S = stage(done, "pr", "Корректура", [["строка", "1/8"], ["верно", 0], ["секунд", 30]]), PAIRS = [["О", "Ф"], ["С", "Е"], ["Н", "И"], ["Б", "В"], ["Р", "Ь"], ["Л", "Д"]];
+  let n = 0, ok = 0;
+  const next = () => {
+    const [a, b] = PAIRS[rnd(PAIRS.length)], size = hard > 2.5 ? 5 : 4, odd = rnd(size * size), sw = rnd(2) === 1;
+    S.stat(0, n + 1 + "/8"); S.note("Найди лишнюю букву");
+    S.body.innerHTML = `<div class="grid" style="grid-template-columns:repeat(${size},1fr);max-width:300px">${[...Array(size * size)].map((_, i) => `<button type="button" class="num" data-g="${i === odd ? 1 : ""}">${(i === odd) !== sw ? b : a}</button>`).join("")}</div>`;
+    els(".num").forEach(btn => btn.onclick = () => { const good = !!btn.dataset.g; hit(good); if (good) S.stat(1, ++ok); if (++n === 8) return S.end(ok + " из 8 верно", ok * 18, null, ok >= 6); next(); });
+  };
+  next(); S.clock(30, 2, () => S.end(ok + " из 8 верно", ok * 18, null, ok >= 6));
+}
+
+function builder(done) {
+  const S = stage(done, "bld", "Кладка", [["кирпич", "1/8"], ["ровно", 0]]), zone = R(30 - hard * 2.5);
+  let n = 0, ok = 0, p = 0, dir = 1, lo = 5 + rnd(90 - zone);
+  const sp = 70 + hard * 12;
+  S.body.innerHTML = `<div style="position:relative;width:100%;height:40px;border-radius:12px;background:var(--soft);overflow:hidden"><i id="zn" style="position:absolute;top:0;bottom:0;background:var(--c2);opacity:.6;left:${lo}%;width:${zone}%"></i><i id="mk" style="position:absolute;top:0;bottom:0;width:6px;background:var(--ink)"></i></div><button type="button" class="btn wide" id="lay">Положить кирпич</button>`;
+  S.note("Жми, когда полоска в зелёной зоне");
+  const mk = el("#mk"), zn = el("#zn");
+  S.loop(dt => { p += dir * sp * dt; if (p > 100) { p = 100; dir = -1; } if (p < 0) { p = 0; dir = 1; } mk.style.left = p + "%"; });
+  el("#lay").onclick = () => {
+    const good = p >= lo && p <= lo + zone; hit(good); if (good) S.stat(1, ++ok);
+    if (++n === 8) return S.end(ok + " из 8 ровно", ok * 20, null, ok >= 6);
+    S.stat(0, n + 1 + "/8"); lo = 5 + rnd(90 - zone); zn.style.left = lo + "%";
+  };
+}
+
+function secretary(done) {
+  const WORDS = ["договор", "встреча", "отчёт", "протокол", "звонок", "письмо", "заявка", "график", "приказ", "счёт", "архив", "офис"], T = R(35 - hard * 3);
+  const S = stage(done, "sec", "Печать", [["слово", "1/6"], ["секунд", T]]);
+  let n = 0;
+  const next = () => {
+    const w = WORDS[rnd(WORDS.length)]; S.stat(0, n + 1 + "/6"); S.note("Набери слово без ошибок");
+    S.body.innerHTML = `<div class="bubble" style="${QB}">${w}</div><input id="ty" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Напиши слово">`;
+    const i = el("#ty"); i.focus();
+    i.oninput = () => { if (i.value.trim().toLowerCase() === w) { hit(true); if (++n === 6) return S.end("6 слов набрано", 150, null, true); next(); } };
+  };
+  next(); S.clock(T, 1, () => S.end(n + " из 6 слов", n * 25, null, false));
+}
+
+function modchat(done) {
+  const SPAM = ["Заработок 5000$ в день!", "Ты выиграл телефон, жми", "Дешёвые подписчики тут", "Раздаю крипту всем", "Переходи по ссылке", "Скидка 99% только сейчас"];
+  const HI = ["Всем доброе утро!", "Как у вас дела?", "Я тут новенький", "Рад всех видеть", "Хорошего дня, ребята", "Кто сегодня онлайн?"];
+  const NAMES = ["Аня", "Макс", "Лена", "Игорь", "Соня", "Дима", "Катя", "Олег"];
+  const pick = a => a[rnd(a.length)];
+  let n = 0, miss = 0, left = 30;
+  $("ga").className = "mod";
+  $("ga").innerHTML = `<div class="mhead"><div><b>Общий чат</b><small id="mon"></small></div><div class="mstat"><b id="mban">0</b><small>банов</small></div><div class="mstat"><b id="mleft">30</b><small>секунд</small></div></div>
+    ${BAR(30000)}<div class="mfeed">${"<button class='slot' type='button'></button>".repeat(5)}</div>`;
+  $("mon").textContent = (24 + rnd(40)) + " участников онлайн";
+  const slots = [...$("ga").querySelectorAll(".slot")];
+  const pop = () => {
+    slots.forEach(h => { h.innerHTML = ""; h.dataset.t = ""; h.className = "slot"; });
+    const free = [...slots].sort(() => Math.random() - .5).slice(0, 1 + rnd(3));
+    for (const h of free) {
+      const g = Math.random() < .6, name = pick(NAMES);
+      h.dataset.t = g ? "g" : "b";
+      h.className = "slot msgin " + (g ? "spam" : "hi");
+      h.innerHTML = `<i class="ava" style="background:hsl(${rnd(360)} 55% 52%)">${name[0]}</i><span class="mtext"><b>${name}</b><span>${pick(g ? SPAM : HI)}</span></span><em>${g ? "Спам" : "Привет"}</em>`;
+    }
+  };
+  slots.forEach(h => h.onpointerdown = () => {
+    if (!h.dataset.t) return;
+    const g = h.dataset.t === "g"; hit(g); g ? n++ : miss++;
+    h.dataset.t = "";
+    h.classList.add(g ? "banned" : "wrong");
+    h.querySelector("em").textContent = g ? "Бан" : "Ошибка";
+    $("mban").textContent = Math.max(0, n - miss);
+  });
+  pop();
+  const feed = setInterval(pop, 1200 - hard * 100);
+  const timer = setInterval(() => {
+    left--; $("mleft").textContent = left;
+    if (!left) {
+      clearInterval(timer); clearInterval(feed);
+      slots.forEach(h => h.dataset.t = "");
+      const net = Math.max(0, n - miss);
+      done(n + " пойманы, ошибок " + miss, n * 6, miss === 0 && n >= 10 ? "clean" : null, net >= 10 + R(hard * 3));
+    }
+  }, 1000);
+}
+
+// ---------- общая основа для игр ----------
+const shuffle = a => [...a].sort(() => Math.random() - .5);
+const el = s => $("ga").querySelector(s);
+const els = s => [...$("ga").querySelectorAll(s)];
+function stage(done, cls, name, stats) {
+  const ga = $("ga"), timers = [];
+  let raf = 0, over = false;
+  ga.className = "g " + cls;
+  ga.innerHTML = `<div class="mhead"><div><b>${name}</b><small class="note"></small></div>${stats.map(([label, v]) => `<div class="mstat"><b>${v}</b><small>${label}</small></div>`).join("")}</div><div class="time"></div><div class="body"></div>`;
+  const nums = els(".mstat b");
+  const S = {
+    body: el(".body"),
+    get over() { return over; },
+    note: t => el(".note").textContent = t,
+    stat: (i, v) => nums[i].textContent = v,
+    bar: ms => el(".time").innerHTML = BAR(ms),
+    after(ms, f) { const id = setTimeout(() => { if (!over) f(); }, ms); timers.push(id); return id; },
+    clock(sec, i, end) {
+      S.bar(sec * 1000);
+      let left = sec;
+      const id = setInterval(() => { S.stat(i, --left); if (left <= 0) end(); }, 1000);
+      timers.push(id);
+    },
+    loop(f) {
+      let last = null;
+      const step = now => {
+        if (over || !S.body.isConnected) return;
+        const dt = last === null ? 0 : Math.min((now - last) / 1000, .05); last = now;
+        f(dt);
+        if (!over) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    },
+    end(text, coins, award, pass) {
+      if (over) return;
+      over = true; cancelAnimationFrame(raf);
+      timers.forEach(id => { clearTimeout(id); clearInterval(id); });
+      ga.classList.add("over");
+      const bar = el(".tbar i"); if (bar) bar.style.animationPlayState = "paused";
+      done(text, coins, award, pass);
+    }
+  };
+  return S;
+}
+function canvas(S, H) {
+  const W = Math.floor(Math.min($("ga").clientWidth - 24, 460)), dpr = Math.min(window.devicePixelRatio || 1, 3);
+  S.body.innerHTML = `<canvas style="width:${W}px;height:${H}px"></canvas>`;
+  const cv = S.body.firstChild, c = cv.getContext("2d");
+  cv.width = W * dpr; cv.height = H * dpr; c.scale(dpr, dpr);
+  return { cv, c, W, H };
+}
+
+// ---------- Дизайнер ----------
+function colorMatch(done) {
+  const S = stage(done, "design", "Заказ от клиента", [["макет", "1/5"], ["точность", "—"]]);
+  const scores = [];
+  let round = 0, target, tmr;
+  S.body.innerHTML = `<div class="swatches"><div><i id="want"></i><small>Цвет клиента</small></div><div><i id="mine"></i><small>Твой цвет</small></div></div>
+    <label class="sl">Тон<input type="range" id="hue" min="0" max="359"></label>
+    <label class="sl">Яркость<input type="range" id="lig" min="25" max="80"></label>
+    <button class="btn wide" id="ok" type="button">Сдать макет</button>`;
+  const hue = el("#hue"), lig = el("#lig"), ok = el("#ok");
+  const paint = () => {
+    el("#mine").style.background = `hsl(${hue.value} ${target.s}% ${lig.value}%)`;
+    hue.style.background = `linear-gradient(90deg,${[0,60,120,180,240,300,360].map(h => `hsl(${h} ${target.s}% 55%)`)})`;
+    lig.style.background = `linear-gradient(90deg,hsl(${hue.value} ${target.s}% 25%),hsl(${hue.value} ${target.s}% 52%),hsl(${hue.value} ${target.s}% 80%))`;
+  };
+  const submit = () => {
+    clearTimeout(tmr);
+    const dh = Math.abs(hue.value - target.h), score = Math.max(0, Math.round(100 - Math.min(dh, 360 - dh) * 1.1 - Math.abs(lig.value - target.l) * 1.4));
+    scores.push(score); hit(score >= 85 + R(hard));
+    S.stat(1, score + "%"); S.note(score >= 85 + R(hard) ? "Клиент доволен" : "Клиент просит правки");
+    ok.disabled = true;
+    if (++round === 5) {
+      const avg = Math.round(scores.reduce((a, b) => a + b) / 5);
+      return S.end("точность " + avg + "%", avg, avg >= 92 ? "eye" : null, avg >= 85 + R(hard));
+    }
+    S.after(900, next);
+  };
+  const next = () => {
+    target = { h: rnd(360), s: 60 + rnd(25), l: 38 + rnd(30) };
+    S.stat(0, round + 1 + "/5"); S.note("Подбери такой же оттенок");
+    el("#want").style.background = `hsl(${target.h} ${target.s}% ${target.l}%)`;
+    hue.value = rnd(360); lig.value = 50; ok.disabled = false; paint();
+    S.bar(R(20 - hard * 2) * 1000); tmr = S.after(R(20 - hard * 2) * 1000, submit);
+  };
+  hue.oninput = lig.oninput = paint; ok.onclick = submit;
+  next();
+}
+
+// ---------- Менеджер ----------
+function deadlines(done) {
+  const S = stage(done, "board", "Доска задач", [["доска", "1/5"], ["без ошибок", 0]]);
+  const WHEN = [["20 минут", .3], ["1 час", 1], ["3 часа", 3], ["8 часов", 8], ["1 день", 24], ["2 дня", 48], ["5 дней", 120], ["1 неделя", 168], ["2 недели", 336], ["1 месяц", 720]];
+  const TASKS = ["Сдать отчёт", "Созвон с клиентом", "Оплатить сервер", "Проверить макет", "Нанять стажёра", "План на квартал", "Ответить на письмо", "Запустить акцию", "Обновить сайт", "Купить кофе"];
+  let round = 0, ok = 0, tmr;
+  const close = good => {
+    clearTimeout(tmr);
+    if (good) ok++; S.stat(1, ok); S.body.classList.add("locked");
+    if (++round === 5) return S.end(ok + " из 5 досок", ok * 20, ok === 5 ? "boss" : null, ok >= 4);
+    S.after(500, next);
+  };
+  const next = () => {
+    const items = shuffle(WHEN).slice(0, 4), tasks = shuffle(TASKS), order = items.map(i => i[1]).sort((a, b) => a - b);
+    let k = 0, clean = true;
+    S.stat(0, round + 1 + "/5"); S.note("Нажимай от срочного к несрочному");
+    S.body.classList.remove("locked");
+    S.body.innerHTML = `<div class="notes">${items.map(([t, h], i) => `<button type="button" class="sticky" data-h="${h}"><span>${tasks[i]}</span><b>${t}</b></button>`).join("")}</div>`;
+    els(".sticky").forEach(b => b.onclick = () => {
+      if (S.body.classList.contains("locked") || b.classList.contains("ready")) return;
+      if (+b.dataset.h !== order[k]) { clean = false; hit(false); b.classList.remove("no"); void b.offsetWidth; return b.classList.add("no"); }
+      hit(true); b.classList.add("ready"); b.dataset.n = ++k;
+      if (k === 4) close(clean);
+    });
+    S.bar(R(9 - hard) * 1000); tmr = S.after(R(9 - hard) * 1000, () => { hit(false); close(false); });
+  };
+  next();
+}
+
+// ---------- Другое ----------
+function memory(done) {
+  const S = stage(done, "cards", "Найди пару", [["пары", "0/8"], ["секунд", R(45 - hard * 4)]]);
+  const shape = (d, color) => `<svg viewBox="0 0 40 40" fill="${color}">${d}</svg>`;
+  const ICONS = [
+    shape('<circle cx="20" cy="20" r="14"/>', "#ff5a5f"), shape('<rect x="7" y="7" width="26" height="26" rx="5"/>', "#3d8bfd"),
+    shape('<path d="M20 5 36 33H4Z"/>', "#2ec27e"), shape('<path d="M20 3 35 20 20 37 5 20Z"/>', "#f5b700"),
+    shape('<path d="m20 3 5 12 13 1-10 9 3 13-11-7-11 7 3-13L2 16l13-1Z"/>', "#a56bff"), shape('<circle cx="20" cy="20" r="12" fill="none" stroke="#18b7c9" stroke-width="7"/>', "none"),
+    shape('<path d="M15 5h10v10h10v10H25v10H15V25H5V15h10Z"/>', "#ff8a3d"), shape('<path d="M20 36C-8 18 8-2 20 11 32-2 48 18 20 36Z"/>', "#f2559a")];
+  const t0 = performance.now();
+  let open = [], found = 0;
+  const seen = new Set();
+  S.body.innerHTML = `<div class="deck">${shuffle([...ICONS.keys(), ...ICONS.keys()]).map(i => `<button type="button" class="flip" data-i="${i}"><span class="back"></span><span class="face">${ICONS[i]}</span></button>`).join("")}</div>`;
+  const end = () => {
+    const sec = +((performance.now() - t0) / 1000).toFixed(1), pass = found === 8;
+    S.end(pass ? "все пары за " + sec + " с" : found + " из 8 пар", Math.round(Math.min(100, 60 + (R(45 - hard * 4) - sec) * 2)), pass && sec < 25 ? "flash" : null, pass);
+  };
+  S.note("Открывай по две карточки");
+  els(".flip").forEach(b => b.onclick = () => {
+    if (open.length === 2 || b.classList.contains("up")) return;
+    b.classList.add("up"); open.push(b); beep(500, .07, "triangle", .1);
+    if (open.length < 2) return;
+    const [a, z] = open;
+    if (a.dataset.i === z.dataset.i) {
+      hit(true); a.classList.add("done"); z.classList.add("done"); open = []; S.stat(0, ++found + "/8");
+      if (found === 8) end();
+    } else {
+      if (els(".flip").some(x => x !== a && x.dataset.i === a.dataset.i && seen.has(x))) hit(false);
+      S.after(650, () => { a.classList.remove("up"); z.classList.remove("up"); open = []; });
+    }
+    seen.add(a); seen.add(z);
+  });
+  S.clock(R(45 - hard * 4), 1, end);
+}
+
+// ---------- Программист ----------
+function codeOrder(done) {
+  const S = stage(done, "ide", "main.py", [["программы", "0/4"], ["секунд", R(60 - hard * 5)]]);
+  const set = shuffle([
+    ["Поздороваться по имени", ["name = 'Аня'", "text = 'Привет, ' + name", "print(text)"]],
+    ["Сложить числа от 0 до 4", ["total = 0", "for i in range(5):", "    total += i", "print(total)"]],
+    ["Удвоить число функцией", ["def double(x):", "    return x * 2", "y = double(4)", "print(y)"]],
+    ["Проверить возраст", ["age = 20", "if age >= 18:", "    print('Можно')", "else:", "    print('Нельзя')"]],
+    ["Найти самое маленькое", ["nums = [3, 1, 2]", "nums.sort()", "first = nums[0]", "print(first)"]]]).slice(0, 4);
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  let r = 0, ok = 0;
+  const end = () => S.end(ok + " из 4 программ", ok * 44, null, ok >= 3);
+  const next = () => {
+    const [task, lines] = set[r];
+    let k = 0;
+    S.note("Задача: " + task.toLowerCase());
+    S.body.innerHTML = `<ol class="editor">${lines.map(() => "<li></li>").join("")}</ol><div class="chips">${shuffle(lines).map(l => `<button type="button" class="chip" data-l="${esc(l).replace(/"/g, "&quot;")}">${esc(l.trim())}</button>`).join("")}</div>`;
+    const rows = els(".editor li");
+    els(".chip").forEach(b => b.onclick = () => {
+      if (k >= lines.length) return;
+      if (b.dataset.l !== lines[k]) { hit(false); b.classList.remove("no"); void b.offsetWidth; return b.classList.add("no"); }
+      hit(true); rows[k++].textContent = b.dataset.l; b.style.visibility = "hidden";
+      if (k === lines.length) { S.stat(0, ++ok + "/4"); if (++r === 4) return end(); S.after(700, next); }
+    });
+  };
+  next();
+  S.clock(R(60 - hard * 5), 1, end);
+}
+
+// ---------- Повар ----------
+function burger(done) {
+  const S = stage(done, "diner", "Бургерная", [["заказы", "0/6"], ["секунд", R(45 - hard * 3)]]);
+  const FOOD = { "Котлета": "#7a432a", "Сыр": "#ffc531", "Салат": "#58b947", "Помидор": "#e8453c", "Лук": "#b57bd6", "Соус": "#f2884b" };
+  const layer = n => `<i class="lay" style="background:${FOOD[n]}"></i>`;
+  let order = [], k = 0, ready = 0;
+  S.body.innerHTML = `<div class="ticket"></div><div class="plate"></div><div class="pantry">${Object.keys(FOOD).map(n => `<button type="button" data-n="${n}"><i style="background:${FOOD[n]}"></i>${n}</button>`).join("")}</div>`;
+  const plate = el(".plate");
+  const end = () => S.end(ready + " заказов из 6", ready * 25, null, ready >= 4);
+  const ticket = () => el(".ticket").innerHTML = order.map((n, i) => `<span class="${i < k ? "ready" : i === k ? "now" : ""}">${n}</span>`).join("");
+  const next = () => {
+    order = [...Array(3 + rnd(2) + Math.floor(hard / 2))].map(() => shuffle(Object.keys(FOOD))[0]); k = 0;
+    plate.innerHTML = `<i class="bun bottom"></i>`; ticket(); S.note("Клади по порядку, как в чеке");
+  };
+  els(".pantry button").forEach(b => b.onclick = () => {
+    if (k >= order.length) return;
+    if (b.dataset.n !== order[k]) return hit(false);
+    hit(true); k++; plate.insertAdjacentHTML("beforeend", layer(b.dataset.n)); ticket();
+    if (k === order.length) {
+      plate.insertAdjacentHTML("beforeend", `<i class="bun top"></i>`);
+      S.stat(0, ++ready + "/6"); S.note("Заказ готов!");
+      if (ready === 6) return end();
+      S.after(600, next);
+    }
+  });
+  next();
+  S.clock(R(45 - hard * 3), 1, end);
+}
+
+// ---------- Блогер ----------
+function likes(done) {
+  const need = 15 + R(hard * 3);
+  const S = stage(done, "stream", "Прямой эфир", [["лайки", "0/" + need], ["секунд", 30]]);
+  const { cv, c, W, H } = canvas(S, 320);
+  let x = W / 2, goal = W / 2, got = 0, t = 0, spawn = .2, items = [], pops = [], mood = 0, parts = [], chat = [], shake = 0, flash = 0, happy = 0;
+  S.note("Веди пальцем: лови сердца, обходи хейт");
+  const move = e => { e.preventDefault(); const r = cv.getBoundingClientRect(); goal = Math.max(30, Math.min(W - 30, (e.clientX - r.left) * W / r.width)); };
+  cv.onpointerdown = e => { move(e); try { cv.setPointerCapture(e.pointerId); } catch(err) {} };
+  cv.onpointermove = move;
+  const key = e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); goal = Math.max(30, Math.min(W - 30, goal + (e.key === "ArrowLeft" ? -50 : 50))); } };
+  addEventListener("keydown", key);
+  const dot = (px, py, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); };
+  const heart = (px, py, r, col) => { dot(px - r * .48, py - r * .25, r * .55, col); dot(px + r * .48, py - r * .25, r * .55, col); c.fillStyle = col; c.beginPath(); c.moveTo(px - r, py - r * .05); c.lineTo(px, py + r); c.lineTo(px + r, py - r * .05); c.fill(); };
+  const star = (px, py, r) => { c.fillStyle = "#ffd23f"; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, k = i % 2 ? r * .45 : r; c.lineTo(px + Math.cos(a) * k, py + Math.sin(a) * k); } c.fill(); };
+  const text = (s, px, py, size, col) => { c.fillStyle = col; c.font = `600 ${size}px 'Golos Text',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(s, px, py); };
+  const rr = (px, py, w, h, r, col) => { c.fillStyle = col; c.beginPath(); if (c.roundRect) c.roundRect(px, py, w, h, r); else c.rect(px, py, w, h); c.fill(); };
+  const glow = (col, b, fn) => { c.save(); c.shadowColor = col; c.shadowBlur = b; fn(); c.restore(); };
+  const stext = (s, px, py, size, col) => { c.font = `700 ${size}px 'Golos Text',sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 3; c.lineJoin = "round"; c.strokeStyle = "rgba(20,0,40,.6)"; c.strokeText(s, px, py); c.fillStyle = col; c.fillText(s, px, py); };
+  const burst = (px, py, col, n) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 110; parts.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: .5 + Math.random() * .3, col }); } };
+  const LIKE_SAY = ["огонь", "топ контент", "класс", "подписался", "жду ещё", "ты лучший", "вау"], HATE_SAY = ["фу", "скука", "отписка", "ну такое"];
+  const say = (good) => { chat.push({ s: (good ? LIKE_SAY : HATE_SAY)[rnd(good ? LIKE_SAY.length : HATE_SAY.length)], good, y: H - 118, life: 2.4 }); if (chat.length > 4) chat.shift(); };
+  const finishStream = () => { removeEventListener("keydown", key); S.end(got + " лайков из " + need, Math.min(got * 6, 220), null, got >= need); };
+
+  S.loop(dt => {
+    t += dt; mood = Math.max(0, mood - dt); happy = Math.max(0, happy - dt); shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt);
+    x += (goal - x) * Math.min(1, dt * 16);
+    if ((spawn -= dt) <= 0) {
+      const r = Math.random(), kind = r < .17 + hard * .02 ? "hate" : r > .9 ? "star" : "like";
+      items.push({ x: 24 + rnd(W - 48), y: -20, kind, v: 130 + hard * 22 + rnd(30) });
+      spawn = .6 - hard * .02;
+    }
+    for (const o of items) {
+      o.y += o.v * dt;
+      if (!o.gone && o.y > H - 92 && o.y < H - 40 && Math.abs(o.x - x) < (o.kind === "hate" ? 30 : 42)) {
+        o.gone = true;
+        if (o.kind === "hate") { mood = .6; shake = .3; flash = .35; hit(false); say(false); burst(o.x, o.y, "#b8ff5a", 10); pops.push({ x: o.x, y: o.y, s: "хейт!", life: .7 }); }
+        else { const n = o.kind === "star" ? 3 : 1; got += n; happy = .45; hit(true); if (Math.random() < .5 || n === 3) say(true); burst(o.x, o.y, n === 3 ? "#ffd23f" : "#ff6b81", n === 3 ? 14 : 8); pops.push({ x: o.x, y: o.y, s: "+" + n, life: .7 }); S.stat(0, got + "/" + need); }
+      }
+    }
+    items = items.filter(o => !o.gone && o.y < H + 20);
+
+    for (const q of parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 260 * dt; q.life -= dt; }
+    parts = parts.filter(q => q.life > 0);
+    for (const m of chat) { m.y -= 16 * dt; m.life -= dt; }
+    chat = chat.filter(m => m.life > 0);
+
+    c.save();
+    if (shake > 0) c.translate((Math.random() - .5) * 9 * shake / .3, (Math.random() - .5) * 6 * shake / .3);
+    // сцена
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1b0a45"); g.addColorStop(.55, "#5b1a94"); g.addColorStop(1, "#e0457b");
+    c.fillStyle = g; c.fillRect(-10, -10, W + 20, H + 20);
+    for (let i = 0; i < 11; i++) {
+      const bx = (i * 83 + t * (5 + i % 3 * 4)) % (W + 60) - 30, by = (i * 47) % (H - 90) + 40;
+      c.globalAlpha = .10 + .06 * Math.sin(t * 1.5 + i); dot(bx, by, 9 + i % 4 * 7, i % 2 ? "#ff9ad5" : "#7fe3ff");
+    }
+    c.globalAlpha = 1;
+    const sp = c.createRadialGradient(x, H - 40, 8, x, H - 40, 190); sp.addColorStop(0, "rgba(255,255,255,.28)"); sp.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = sp; c.fillRect(0, 0, W, H);
+    const fl = c.createLinearGradient(0, H - 16, 0, H); fl.addColorStop(0, "rgba(20,0,40,.15)"); fl.addColorStop(1, "rgba(20,0,40,.55)");
+    c.fillStyle = fl; c.fillRect(0, H - 16, W, 16);
+
+    // предметы
+    for (const o of items) {
+      if (o.kind === "like") {
+        const k = 1 + .09 * Math.sin(t * 9 + o.x);
+        glow("#ff4d6d", 14, () => heart(o.x, o.y, 15 * k, "#ff5c7a"));
+        dot(o.x - 6, o.y - 7, 2.6, "rgba(255,255,255,.75)");
+      } else if (o.kind === "star") {
+        c.save(); c.translate(o.x, o.y); c.rotate(Math.sin(t * 5 + o.x) * .35); glow("#ffd23f", 18, () => star(0, 0, 17)); c.restore();
+        c.globalAlpha = .5 + .5 * Math.sin(t * 12 + o.x); dot(o.x + 14, o.y - 13, 2, "#fff"); dot(o.x - 15, o.y + 8, 1.6, "#fff"); c.globalAlpha = 1;
+      } else {
+        glow("#7dff3a", 14, () => { dot(o.x, o.y, 19, "#150d24"); });
+        c.fillStyle = "#150d24"; c.beginPath(); c.moveTo(o.x - 12, o.y + 10); c.lineTo(o.x - 17, o.y + 23); c.lineTo(o.x - 1, o.y + 17); c.fill();
+        c.fillStyle = "#b8ff5a";
+        c.beginPath(); c.moveTo(o.x - 12, o.y - 7); c.lineTo(o.x - 3, o.y - 3); c.lineTo(o.x - 12, o.y - 1); c.fill();
+        c.beginPath(); c.moveTo(o.x + 12, o.y - 7); c.lineTo(o.x + 3, o.y - 3); c.lineTo(o.x + 12, o.y - 1); c.fill();
+        text("хейт", o.x, o.y + 9, 10, "#b8ff5a");
+      }
+    }
+
+    // блогер
+    const y = H - 52, lean = Math.max(-1, Math.min(1, (goal - x) / 60)), blink = (t % 3.4) < .12;
+    c.save(); c.translate(x, y); c.rotate(lean * .12);
+    c.lineCap = "round"; c.lineJoin = "round";
+    c.strokeStyle = "#f1c09a"; c.lineWidth = 6; c.beginPath(); c.moveTo(20, 22); c.lineTo(32, 6); c.stroke();
+    c.strokeStyle = "#2a2a35"; c.lineWidth = 3; c.beginPath(); c.moveTo(32, 6); c.lineTo(38, -16); c.stroke();
+    rr(29, -50, 20, 34, 5, "#14141c"); rr(31.5, -47, 15, 28, 3, "#9fe8ff");
+    c.globalAlpha = .5 + .5 * Math.sin(t * 6); dot(36, -42, 2.2, "#ff3b5c"); c.globalAlpha = 1;
+    c.fillStyle = "#7c4dff"; c.beginPath(); c.moveTo(-30, 52); c.quadraticCurveTo(-28, 8, 0, 8); c.quadraticCurveTo(28, 8, 30, 52); c.fill();
+    c.fillStyle = "#6339d9"; c.beginPath(); c.ellipse(0, 10, 15, 6, 0, 0, 7); c.fill();
+    c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath(); c.moveTo(-4, 14); c.lineTo(-5, 30); c.moveTo(4, 14); c.lineTo(5, 30); c.stroke();
+    rr(-14, 34, 28, 12, 6, "#6339d9");
+    dot(0, -10, 21, "#f1c09a");
+    c.fillStyle = "#4a2c22"; c.beginPath(); c.arc(0, -14, 22, Math.PI, 0); c.quadraticCurveTo(6, -18, -22, -10); c.fill();
+    c.strokeStyle = "#ff5c7a"; c.lineWidth = 4; c.beginPath(); c.arc(0, -11, 24, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); dot(-22, -9, 6.5, "#ff5c7a"); dot(22, -9, 6.5, "#ff5c7a"); dot(-22, -9, 3, "#fff"); dot(22, -9, 3, "#fff");
+    if (blink) { c.strokeStyle = "#222"; c.lineWidth = 2; c.beginPath(); c.moveTo(-10, -8); c.lineTo(-4, -8); c.moveTo(4, -8); c.lineTo(10, -8); c.stroke(); }
+    else { dot(-7, -8, 2.8, "#222"); dot(7, -8, 2.8, "#222"); dot(-6.2, -9, .9, "#fff"); dot(7.8, -9, .9, "#fff"); }
+    c.globalAlpha = .45; dot(-13, -1, 4, "#ff7a7a"); dot(13, -1, 4, "#ff7a7a"); c.globalAlpha = 1;
+    if (mood) { c.strokeStyle = "#8a3b30"; c.lineWidth = 2; c.beginPath(); c.arc(0, 7, 5, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+    else if (happy) { c.fillStyle = "#8a3b30"; c.beginPath(); c.arc(0, -2, 7, 0, Math.PI); c.fill(); }
+    else { c.strokeStyle = "#8a3b30"; c.lineWidth = 2; c.beginPath(); c.arc(0, -1, 6, Math.PI * .15, Math.PI * .85); c.stroke(); }
+    c.restore();
+
+    // частицы
+    for (const q of parts) { c.globalAlpha = Math.min(1, q.life * 2.5); dot(q.x, q.y, 1.5 + q.life * 4, q.col); }
+    c.globalAlpha = 1;
+
+    // чат зрителей
+    for (const m of chat) {
+      c.globalAlpha = Math.max(0, Math.min(1, m.life * 1.5));
+      c.font = "600 11px 'Golos Text',sans-serif"; const w = c.measureText(m.s).width + 16;
+      rr(10, m.y - 10, w, 20, 10, m.good ? "rgba(255,255,255,.22)" : "rgba(30,0,20,.55)");
+      c.fillStyle = m.good ? "#fff" : "#ff9aa8"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(m.s, 18, m.y);
+    }
+    c.globalAlpha = 1;
+
+    // всплывающие подсказки
+    for (const p of pops) { p.y -= 46 * dt; p.life -= dt; c.globalAlpha = Math.max(0, Math.min(1, p.life * 2)); stext(p.s, p.x, p.y, 17, p.s[0] === "+" ? "#fff" : "#b8ff5a"); }
+    c.globalAlpha = 1; pops = pops.filter(p => p.life > 0);
+
+    // верхняя панель
+    rr(10, 10, 78, 24, 12, "#ff3b5c"); c.globalAlpha = .6 + .4 * Math.sin(t * 5); dot(24, 22, 4, "#fff"); c.globalAlpha = 1;
+    text("В ЭФИРЕ", 56, 22, 11, "#fff");
+    rr(W - 112, 10, 102, 24, 12, "rgba(0,0,0,.35)"); text((120 + got * 37 + Math.floor(t * 3)) + " зрителей", W - 61, 22, 12, "#fff");
+    rr(10, 42, W - 20, 7, 3.5, "rgba(255,255,255,.2)");
+    const pr = Math.min(1, got / need);
+    if (pr > 0) { const pg = c.createLinearGradient(10, 0, W - 10, 0); pg.addColorStop(0, "#ff5c7a"); pg.addColorStop(1, "#ffd23f"); rr(10, 42, Math.max(7, (W - 20) * pr), 7, 3.5, pg); }
+    if (streak >= 3) stext("Серия ×" + streak, W / 2, 64, 14 + Math.min(streak, 10) * .6, "#ffd23f");
+
+    if (flash > 0) { c.fillStyle = "rgba(255,30,70," + flash * .55 + ")"; c.fillRect(-10, -10, W + 20, H + 20); }
+    c.restore();
+  });
+  S.clock(30, 1, finishStream);
+}
+
+// ---------- Геймдизайнер ----------
+function pipes(done) {
+  const S = stage(done, "level", "Редактор уровней", [["уровни", "0/3"], ["секунд", R(75 - hard * 6)]]);
+  const N = 4, D = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+  let solved = 0;
+  const end = () => S.end(solved + " уровней из 3", solved * 67, null, solved >= 2);
+  const makePath = start => {
+    const seen = new Set(), path = [];
+    const walk = (r, col, from) => {
+      seen.add(r * N + col);
+      if (col === N - 1) { path.push({ r, col, a: from, b: 1 }); return true; }
+      for (const d of shuffle([0, 1, 2])) {
+        const nr = r + D[d][0], nc = col + D[d][1];
+        if (nr < 0 || nr >= N || seen.has(nr * N + nc)) continue;
+        path.push({ r, col, a: from, b: d });
+        if (walk(nr, nc, (d + 2) % 4)) return true;
+        path.pop();
+      }
+      return false;
+    };
+    walk(start, 0, 3);
+    return path;
+  };
+  const next = () => {
+    const start = rnd(N), path = makePath(start), finish = path[path.length - 1].r;
+    const tiles = [...Array(N * N)].map(() => ({ bend: Math.random() < .5, rot: rnd(4) }));
+    for (const p of path) tiles[p.r * N + p.col] = { bend: (p.a + 2) % 4 !== p.b, rot: rnd(4) };
+    const sides = t => [t.rot % 4, (t.rot + (t.bend ? 1 : 2)) % 4];
+    const trace = () => {
+      const lit = []; let r = start, col = 0, from = 3;
+      while (r >= 0 && r < N && col >= 0 && col < N) {
+        const i = r * N + col, s = sides(tiles[i]);
+        if (lit.includes(i) || !s.includes(from)) break;
+        lit.push(i);
+        const out = s[0] === from ? s[1] : s[0];
+        if (out === 1 && col === N - 1 && r === finish) return { lit, win: true };
+        r += D[out][0]; col += D[out][1]; from = (out + 2) % 4;
+      }
+      return { lit, win: false };
+    };
+    while (trace().win) tiles[path[0].r * N].rot++;
+    S.note("Поворачивай плитки и проведи дорогу к флагу");
+    S.body.innerHTML = `<div class="map"><i class="gate start" style="top:${(start + .5) * 25}%"></i><div class="tiles">${tiles.map(t => `<button type="button" class="tile"><svg viewBox="0 0 100 100" style="transform:rotate(${t.rot * 90}deg)"><path d="${t.bend ? "M50 0Q50 50 100 50" : "M50 0V100"}"/></svg></button>`).join("")}</div><i class="gate flag" style="top:${(finish + .5) * 25}%"></i></div>`;
+    const btns = els(".tile");
+    let locked = false;
+    const show = () => { const t = trace(); btns.forEach((b, i) => b.classList.toggle("lit", t.lit.includes(i))); return t.win; };
+    btns.forEach((b, i) => b.onclick = () => {
+      if (locked) return;
+      b.firstChild.style.transform = `rotate(${++tiles[i].rot * 90}deg)`; beep(420, .06, "triangle", .1);
+      if (show()) { locked = true; hit(true); S.stat(0, ++solved + "/3"); S.note("Уровень собран!"); if (solved === 3) return end(); S.after(900, next); }
+    });
+    show();
+  };
+  next();
+  S.clock(R(75 - hard * 6), 1, end);
+}
+
+// ---------- Врач ----------
+function pulse(done) {
+  const S = stage(done, "ecg", "Кардиомонитор", [["удары", "0/20"], ["точно", 0]]);
+  const { cv, c, W, H } = canvas(S, 240);
+  const LINE = 74, SPEED = 150 + hard * 18, MID = H / 2 + 20;
+  const beats = [];
+  let x = W + 30;
+  for (let i = 0; i < 20; i++) { beats.push({ x, state: 0 }); x += 150 + rnd(90); }
+  let seen = 0, good = 0, flash = 0, msg = "";
+  S.note("Нажми, когда пик дойдёт до линии");
+  const count = () => { S.stat(0, seen + "/20"); S.stat(1, good); };
+  cv.onpointerdown = e => {
+    e.preventDefault(); if (S.over) return;
+    const b = beats.find(b => !b.state && Math.abs(b.x - LINE) < 30);
+    if (!b) { msg = "рано"; flash = .5; return hit(false); }
+    b.state = 1; seen++; good++; msg = Math.abs(b.x - LINE) < 11 ? "идеально" : "есть"; flash = .5; hit(true); count();
+  };
+  const wave = [[-34, 0], [-24, -9], [-16, 0], [-8, 10], [0, -78], [8, 28], [14, 0], [28, -16], [42, 0]];
+  S.loop(dt => {
+    flash = Math.max(0, flash - dt);
+    for (const b of beats) {
+      b.x -= SPEED * dt;
+      if (!b.state && b.x < LINE - 30) { b.state = 2; seen++; msg = "пропуск"; flash = .5; hit(false); count(); }
+    }
+    c.fillStyle = "#06140f"; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "rgba(80,255,170,.09)"; c.lineWidth = 1; c.beginPath();
+    for (let i = 0; i < W; i += 20) { c.moveTo(i + .5, 0); c.lineTo(i + .5, H); }
+    for (let i = 0; i < H; i += 20) { c.moveTo(0, i + .5); c.lineTo(W, i + .5); }
+    c.stroke();
+    c.fillStyle = "rgba(255,255,255,.12)"; c.fillRect(LINE - 11, 0, 22, H); c.fillStyle = "#fff"; c.fillRect(LINE - 1, 0, 2, H);
+    c.strokeStyle = "#4dffaa"; c.lineWidth = 3; c.lineJoin = "round"; c.shadowColor = "#4dffaa"; c.shadowBlur = 8;
+    c.beginPath(); c.moveTo(0, MID);
+    for (const b of beats) { if (b.x < -50 || b.x > W + 50) continue; for (const [dx, dy] of wave) c.lineTo(b.x + dx, MID + dy); }
+    c.lineTo(W, MID); c.stroke(); c.shadowBlur = 0;
+    if (flash) { c.fillStyle = "#fff"; c.font = "600 16px 'Golos Text',sans-serif"; c.textAlign = "center"; c.fillText(msg, LINE + 6, 26); }
+    if (seen === 20) S.end(good + " ударов из 20", Math.round(good * 12.5), null, good >= 14);
+  });
+}
+
+// ---------- Директор ----------
+function boss(done) {
+  const S = stage(done, "office", "Кабинет директора", [["решение", "1/10"]]);
+  const NAMES = ["Деньги", "Команда", "Клиенты"];
+  const CARDS = [
+    ["Команда просит повысить зарплату", [-20, 20, 0], [5, -20, 0]], ["Крупный клиент хочет скидку", [-15, 0, 15], [5, 0, -20]],
+    ["Предлагают дорогую рекламу", [-25, 0, 25], [5, 0, -10]], ["Выйти на работу в субботу?", [20, -20, 5], [-10, 10, 0]],
+    ["Купить новые компьютеры", [-20, 15, 0], [5, -15, 0]], ["Поднять цены", [20, 0, -20], [-10, 0, 10]],
+    ["Устроить корпоратив", [-15, 20, 0], [5, -10, 0]], ["Взять срочный заказ", [25, -15, 5], [-5, 5, -15]],
+    ["Бесплатная поддержка для всех", [-20, -5, 25], [5, 0, -10]], ["Сэкономить на качестве", [20, -5, -25], [-10, 5, 10]],
+    ["Нанять двух новичков", [-20, 20, 5], [5, -15, -5]], ["Инвестор предлагает деньги за долю", [30, -10, -5], [-10, 10, 0]],
+    ["Перейти на удалёнку", [10, 15, -15], [-5, -15, 5]], ["Подарки постоянным клиентам", [-15, 0, 20], [5, 0, -10]]];
+  const deck = shuffle(CARDS).slice(0, 10), v = [60, 60, 60];
+  let i = 0;
+  S.body.innerHTML = `<div class="meters">${NAMES.map(n => `<div><small>${n}</small><span><i></i></span><b></b></div>`).join("")}</div><div class="memo"></div><div class="choice"></div>`;
+  const bars = els(".meters i"), vals = els(".meters b");
+  const meters = () => v.forEach((x, k) => { bars[k].style.width = x + "%"; bars[k].style.background = x < 30 + R(hard * 3) ? "var(--c1)" : "var(--c2)"; vals[k].textContent = x; });
+  const next = () => {
+    const [text, yes, no] = deck[i];
+    S.stat(0, i + 1 + "/10"); S.note("Ни одна шкала не должна упасть ниже " + (20 + R(hard * 3)));
+    el(".memo").innerHTML = `<small>Служебная записка</small><p>${text}</p>`;
+    el(".choice").innerHTML = [["Одобрить", yes], ["Отклонить", no]].map(([n, fx], k) => `<button type="button" class="btn ${k ? "alt" : ""}">${n}<small>${fx.map((d, j) => d ? NAMES[j] + " " + (d > 0 ? "+" : "−") + Math.abs(d) : "").filter(Boolean).join(" · ")}</small></button>`).join("");
+    els(".choice button").forEach((b, k) => b.onclick = () => {
+      (k ? no : yes).forEach((d, j) => v[j] = Math.max(0, Math.min(100, v[j] + d)));
+      meters(); const ok = Math.min(...v) >= 20 + R(hard * 3); hit(ok);
+      if (!ok) return S.end("компания развалилась на решении " + (i + 1), 0, null, false);
+      if (++i === 10) return S.end("10 решений, минимум " + Math.min(...v), 300, null, true);
+      next();
+    });
+  };
+  meters(); next();
+}
+
+// ---------- Детектив ----------
+function lineup(done) {
+  const S = stage(done, "noir", "Опознание", [["дело", "1/6"], ["раскрыто", 0]]);
+  const HAIR = ["#2b1d16", "#d9a441", "#b5442a", "#8e8e93"], SHIRT = ["#3d8bfd", "#2ec27e", "#ff5a5f"];
+  const face = p => `<svg viewBox="0 0 80 90">
+    <path d="M10 90q2-26 30-26t30 26z" fill="${SHIRT[p[4]]}"/>${p[1] ? `<path d="M16 40q-4-30 24-30t24 30l2 26H14z" fill="${HAIR[p[0]]}"/>` : ""}
+    <circle cx="40" cy="42" r="22" fill="#f1c09a"/><path d="M18 38q0-24 22-24t22 24q-10-13-22-12t-22 12z" fill="${HAIR[p[0]]}"/>
+    <circle cx="32" cy="42" r="2.5" fill="#222"/><circle cx="48" cy="42" r="2.5" fill="#222"/><path d="M33 56q7 5 14 0" stroke="#8a4b38" stroke-width="2" fill="none"/>
+    ${p[2] ? '<g fill="none" stroke="#222" stroke-width="2.5"><circle cx="32" cy="42" r="7"/><circle cx="48" cy="42" r="7"/><path d="M39 42h2"/></g>' : ""}
+    ${p[3] ? '<path d="M28 53q6-8 12-2 6-6 12 2-6 3-12-1-6 4-12 1z" fill="#3a261c"/>' : ""}
+    ${p[5] ? '<path d="M18 24h44v-6H54l-3-14H29l-3 14h-8z" fill="#33333d"/>' : ""}</svg>`;
+  const SIZE = [4, 2, 2, 2, 3, 2];
+  let r = 0, ok = 0, tmr;
+  const next = () => {
+    const who = SIZE.map(rnd), all = [who];
+    while (all.length < 6) {
+      const p = [...who];
+      for (let n = 0; n < 1 + rnd(2); n++) { const k = rnd(6); p[k] = (p[k] + 1 + rnd(SIZE[k] - 1)) % SIZE[k]; }
+      if (!all.some(a => a.join() === p.join())) all.push(p);
+    }
+    S.stat(0, r + 1 + "/6"); S.note("Запомни подозреваемого");
+    S.body.innerHTML = `<div class="wanted"><small>РАЗЫСКИВАЕТСЯ</small>${face(who)}</div>`;
+    S.bar(R(4000 - hard * 500));
+    S.after(R(4000 - hard * 500), () => {
+      let locked = false;
+      const answer = (b, good) => {
+        locked = true; clearTimeout(tmr); hit(good); if (good) S.stat(1, ++ok);
+        els(".sus").forEach(x => { if (x.dataset.g) x.classList.add("right"); });
+        if (b && !good) b.classList.add("wrongsus");
+        if (++r === 6) return S.end(ok + " дел из 6", ok * 60, null, ok >= 4);
+        S.after(1100, next);
+      };
+      S.note("Кто это был?");
+      S.body.innerHTML = `<div class="suspects">${shuffle(all).map(p => `<button type="button" class="sus" ${p === who ? 'data-g="1"' : ""}>${face(p)}</button>`).join("")}</div>`;
+      els(".sus").forEach(b => b.onclick = () => { if (!locked) answer(b, !!b.dataset.g); });
+      S.bar(10000); tmr = S.after(10000, () => answer(null, false));
+    });
+  };
+  next();
+}
+
+// ---------- Космонавт ----------
+function docking(done) {
+  const S = stage(done, "space", "Стыковка", [["модули", "0/3"], ["секунд", 45]]);
+  const { cv, c, W, H } = canvas(S, 320);
+  const stars = [...Array(60)].map(() => [rnd(W), rnd(H), Math.random() * 1.4 + .4]);
+  let x = W / 2, y = H - 40, vx = 0, vy = 0, aim = null, docked = 0, hold = 0, t = 0, port, inv = 0;
+  let junk = [];
+  const spawn = () => { do port = { x: 44 + rnd(W - 88), y: 44 + rnd(H - 88), a: Math.random() * 7 }; while (Math.hypot(port.x - x, port.y - y) < 130); addJunk(docked ? 2 : 4 + R(hard)); };
+  // космический мусор: после каждой стыковки его становится больше
+  const addJunk = n => {
+    for (let i = 0; i < n; i++) {
+      let j;
+      do j = { x: rnd(W), y: rnd(H) }; while (Math.hypot(j.x - x, j.y - y) < 90 || Math.hypot(j.x - port.x, j.y - port.y) < 60);
+      const dir = Math.random() * 6.2832, v = 18 + rnd(28);
+      Object.assign(j, { vx: Math.cos(dir) * v, vy: Math.sin(dir) * v, r: 9 + rnd(7), a: 0, spin: Math.random() * 2 - 1, kind: rnd(3), shape: [...Array(7)].map(() => .7 + Math.random() * .4) });
+      junk.push(j);
+    }
+  };
+  const drawJunk = j => {
+    c.save(); c.translate(j.x, j.y); c.rotate(j.a);
+    const r = j.r;
+    if (j.kind === 0) { // обломок камня
+      c.fillStyle = "#8d7f74"; c.beginPath();
+      j.shape.forEach((k, i) => c.lineTo(Math.cos(i * .898) * r * k, Math.sin(i * .898) * r * k)); c.fill();
+      dot(-r * .25, -r * .2, r * .22, "#6d625a");
+    } else if (j.kind === 1) { // сломанная солнечная панель
+      c.fillStyle = "#5870a8"; c.fillRect(-r, -r * .6, r * 2, r * 1.2);
+      c.strokeStyle = "#c3cbe0"; c.lineWidth = 1.5; c.strokeRect(-r, -r * .6, r * 2, r * 1.2);
+      c.beginPath(); c.moveTo(-r * .3, -r * .6); c.lineTo(-r * .3, r * .6); c.moveTo(r * .4, -r * .6); c.lineTo(r * .1, 0); c.lineTo(r * .5, r * .6); c.stroke();
+    } else { // старый спутник
+      c.fillStyle = "#b9bfcc"; c.fillRect(-r * .5, -r * .5, r, r);
+      c.fillStyle = "#e0a83a"; c.fillRect(-r * 1.15, -r * .25, r * .6, r * .5); c.fillRect(r * .55, -r * .25, r * .6, r * .5);
+      c.strokeStyle = "#b9bfcc"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -r * .5); c.lineTo(r * .4, -r * 1.1); c.stroke();
+    }
+    c.restore();
+  };
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  cv.onpointerdown = e => { e.preventDefault(); aim = pos(e); try { cv.setPointerCapture(e.pointerId); } catch(err) {} };
+  cv.onpointermove = e => { if (aim) aim = pos(e); };
+  cv.onpointerup = cv.onpointercancel = () => aim = null;
+  S.note("Замри в кольце. Облетай мусор!");
+  const end = () => S.end(docked + " стыковки из 3", docked * 150, null, docked >= 2);
+  const dot = (px, py, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); };
+  spawn();
+  S.loop(dt => {
+    t += dt;
+    if (aim) { const dx = aim.x - x, dy = aim.y - y, d = Math.hypot(dx, dy); if (d > 6) { vx += dx / d * 260 * dt; vy += dy / d * 260 * dt; } }
+    const drag = Math.exp(-(aim ? .9 : 2) * dt); vx *= drag; vy *= drag;
+    x += vx * dt; y += vy * dt;
+    if (x < 12 || x > W - 12) { x = Math.max(12, Math.min(W - 12, x)); vx *= -.5; }
+    if (y < 12 || y > H - 12) { y = Math.max(12, Math.min(H - 12, y)); vy *= -.5; }
+    const px = port.x + Math.sin(t * 1.3 + port.a) * 14, py = port.y + Math.cos(t + port.a) * 10;
+    const inside = Math.hypot(x - px, y - py) < 24 && Math.hypot(vx, vy) < 70;
+    hold = inside ? hold + dt : Math.max(0, hold - dt * 2);
+    inv = Math.max(0, inv - dt);
+    for (const j of junk) {
+      j.x = (j.x + j.vx * dt + W + 40 + 20) % (W + 40) - 20;
+      j.y = (j.y + j.vy * dt + H + 40 + 20) % (H + 40) - 20;
+      j.a += j.spin * dt;
+      const dx = x - j.x, dy = y - j.y, d = Math.hypot(dx, dy) || 1;
+      if (!inv && d < j.r * .85 + 9) { inv = 1.2; hold = 0; vx = dx / d * 150; vy = dy / d * 150; hit(false); }
+    }
+    c.fillStyle = "#070b1e"; c.fillRect(0, 0, W, H);
+    for (const [sx, sy, r] of stars) dot(sx, sy, r, "rgba(255,255,255,.7)");
+    dot(W + 20, H + 40, 130, "#274b8f"); dot(W - 10, H + 60, 110, "#3669b8");
+    c.fillStyle = "#9aa3b8"; c.fillRect(px - 52, py - 3, 104, 6); c.fillStyle = "#3d8bfd"; c.fillRect(px - 60, py - 17, 22, 34); c.fillRect(px + 38, py - 17, 22, 34);
+    c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,.4)"; c.beginPath(); c.arc(px, py, 24, 0, 7); c.stroke();
+    c.strokeStyle = "#4dffaa"; c.beginPath(); c.arc(px, py, 24, -Math.PI / 2, -Math.PI / 2 + Math.min(hold, 1) * 6.2832); c.stroke();
+    if (aim) { c.strokeStyle = "rgba(255,255,255,.35)"; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(x, y); c.lineTo(aim.x, aim.y); c.stroke(); c.setLineDash([]); }
+    for (const j of junk) drawJunk(j);
+    c.globalAlpha = inv && Math.floor(t * 12) % 2 ? .35 : 1;
+    c.save(); c.translate(x, y); c.rotate(Math.atan2(vy, vx) + Math.PI / 2);
+    if (aim) dot(0, 14 + Math.random() * 3, 5, "#ffb02e");
+    c.fillStyle = "#f5f5f4"; c.beginPath(); c.moveTo(0, -15); c.quadraticCurveTo(12, -2, 9, 11); c.lineTo(-9, 11); c.quadraticCurveTo(-12, -2, 0, -15); c.fill();
+    dot(0, -3, 4, "#3d8bfd"); c.restore(); c.globalAlpha = 1;
+    if (hold >= 1) { hold = 0; hit(true); S.stat(0, ++docked + "/3"); if (docked === 3) return end(); spawn(); }
+  });
+  S.clock(45, 1, end);
+}
+
+function runner(done) {
+  const ga = $("ga");
+  const W = Math.floor(Math.min(ga.clientWidth - 20, 480)), H = 290, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  ga.innerHTML = `<canvas id="cv" style="width:${W}px;height:${H}px;border-radius:14px;display:block"></canvas><small style="color:var(--hint)">Нажми, чтобы прыгнуть. Держи дольше, чтобы прыгнуть выше</small>`;
+  ga.classList.add("run");
+  const cv = $("cv"), c = cv.getContext("2d");
+  cv.width = W * dpr; cv.height = H * dpr; c.scale(dpr, dpr);
+
+  const rgb = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number);
+  const dark = rgb[0] + rgb[1] + rgb[2] < 380;
+  const T = dark
+    ? { sky: ["#141a3a", "#4a3566"], orb: "#f3efdc", far: "#2c2a55", near: "#1d1c3d", win: "#ffd978", walk: "#4b4a63", road: "#25252f", mark: "#8d8c9e", cloud: "rgba(255,255,255,.07)" }
+    : { sky: ["#8fd0ff", "#ffe6c7"], orb: "#fff3b0", far: "#b9c3e6", near: "#8f9acb", win: "#eef3ff", walk: "#d8d3cc", road: "#5b5d68", mark: "#f5f5f4", cloud: "rgba(255,255,255,.8)" };
+
+  const GROUND = H - 52, P = { x: 46, w: 26, h: 34 };
+  const box = (g, x, y, w, h, r, color) => {
+    g.fillStyle = color; g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill();
+  };
+  const dot = (x, y, r, color) => { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+
+  // неподвижные слои рисуются один раз, дальше только сдвигаются
+  const layer = (w, h, paint) => {
+    const el = document.createElement("canvas"); el.width = w * dpr; el.height = h * dpr;
+    const g = el.getContext("2d"); g.scale(dpr, dpr); paint(g); return el;
+  };
+  const TW = 520;
+  const city = (color, minH, maxH, lit) => layer(TW, GROUND, g => {
+    for (let x = 0; x < TW;) {
+      const w = Math.min(34 + rnd(34), TW - x), h = minH + rnd(maxH - minH);
+      box(g, x, GROUND - h, w - 3, h + 8, 5, color);
+      g.fillStyle = T.win;
+      for (let wy = GROUND - h + 9; wy < GROUND - 12; wy += 14)
+        for (let wx = x + 7; wx < x + w - 12; wx += 11)
+          if (Math.random() < lit) g.fillRect(wx, wy, 5, 7);
+      x += w;
+    }
+  });
+  const far = city(T.far, 80, 160, .12), near = city(T.near, 35, 100, .28);
+  const sky = layer(W, H, g => {
+    const gr = g.createLinearGradient(0, 0, 0, GROUND);
+    gr.addColorStop(0, T.sky[0]); gr.addColorStop(1, T.sky[1]);
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = T.orb; g.beginPath(); g.arc(W - 56, 74, 20, 0, 7); g.fill();
+  });
+
+  const STEP = 1 / 120;
+  let obs = [], dust = [], y = GROUND - P.h, vy = 0, spawn = .8, passed = 0, lives = 3, inv = 0;
+  let t = 0, dist = 0, last = null, acc = 0, over = false, held = false, buffer = 0, coyote = 0, squash = 0;
+  let prevY = y, prevDist = 0;
+
+  const press = e => {
+    e.preventDefault(); held = true; buffer = .12;
+    try { ga.setPointerCapture(e.pointerId); } catch(err) {}
+  };
+  const release = () => { held = false; };
+  const key = e => { if (e.code === "Space") { e.preventDefault(); if (e.type === "keydown") { if (!e.repeat) { held = true; buffer = .12; } } else held = false; } };
+  ga.addEventListener("pointerdown", press);
+  ga.addEventListener("pointerup", release);
+  ga.addEventListener("pointercancel", release);
+  addEventListener("keydown", key); addEventListener("keyup", key);
+
+  function cleanup() {
+    over = true; ga.classList.remove("run");
+    ga.removeEventListener("pointerdown", press);
+    ga.removeEventListener("pointerup", release);
+    ga.removeEventListener("pointercancel", release);
+    removeEventListener("keydown", key); removeEventListener("keyup", key);
+  }
+
+  const puff = (n, x, yy) => { for (let i = 0; i < n; i++) dust.push({ x, y: yy, vx: -40 - Math.random() * 90, vy: -Math.random() * 50, life: .4 }); };
+
+  function update(dt) {
+    t += dt;
+    const speed = 260 + hard * 25 + t * 9;
+    dist += speed * dt;
+    const grounded = y >= GROUND - P.h - .01;
+    coyote = grounded ? .08 : coyote - dt;
+    buffer -= dt;
+    if (buffer > 0 && coyote > 0) { vy = -760; buffer = 0; coyote = 0; puff(6, P.x + 10, GROUND); beep(520, .08, "triangle", .1); }
+    vy += (vy < 0 && !held ? 3300 : 2200) * dt;
+    const air = y < GROUND - P.h - 1;
+    y = Math.min(y + vy * dt, GROUND - P.h);
+    if (y >= GROUND - P.h) { if (air) { squash = 1; puff(8, P.x + 14, GROUND); } vy = 0; }
+    squash = Math.max(0, squash - dt * 7);
+
+    if ((spawn -= dt) <= 0) {
+      obs.push({ x: W + 10, w: 18 + rnd(14), h: 24 + rnd(22), kind: rnd(3), done: false });
+      spawn = .75 + Math.random() * .9 - Math.min(t * .01, .3);
+    }
+    inv = Math.max(0, inv - dt);
+    for (const o of obs) {
+      o.px = o.x; o.x -= speed * dt;
+      const touch = P.x + 4 < o.x + o.w && P.x + P.w - 4 > o.x && y + P.h > GROUND - o.h + 4;
+      if (!o.done && touch && !inv) { o.done = true; lives--; inv = 1; hit(false); }
+      if (!o.done && o.x + o.w < P.x) { o.done = true; passed++; hit(true); }
+    }
+    obs = obs.filter(o => o.x + o.w > -10);
+    for (const d of dust) { d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; }
+    dust = dust.filter(d => d.life > 0);
+  }
+
+  function scroll(img, d, h) {
+    for (let x = -(d % TW); x < W; x += TW) c.drawImage(img, x, 0, TW, h);
+  }
+
+  function obstacle(o, x) {
+    const top = GROUND - o.h, w = o.w, h = o.h;
+    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(x + w / 2, GROUND + 2, w * .7, 4, 0, 0, 7); c.fill();
+    if (o.kind === 0) { // конус
+      c.fillStyle = "#ff7a2f"; c.beginPath(); c.moveTo(x + w * .5 - 3, top); c.lineTo(x + w * .5 + 3, top); c.lineTo(x + w, GROUND - 3); c.lineTo(x, GROUND - 3); c.fill();
+      c.fillStyle = "#fff"; c.beginPath(); c.moveTo(x + w * .35, top + h * .35); c.lineTo(x + w * .65, top + h * .35); c.lineTo(x + w * .73, top + h * .55); c.lineTo(x + w * .27, top + h * .55); c.fill();
+      box(c, x - 3, GROUND - 5, w + 6, 5, 2, "#d9591a");
+    } else if (o.kind === 1) { // ящик
+      box(c, x, top, w, h, 4, "#c98a4b");
+      c.strokeStyle = "#8f5b2c"; c.lineWidth = 2; c.strokeRect(x + 3, top + 3, w - 6, h - 6);
+      c.beginPath(); c.moveTo(x + 3, top + 3); c.lineTo(x + w - 3, GROUND - 3); c.stroke();
+    } else { // гидрант
+      box(c, x + w * .15, top + 5, w * .7, h - 5, 4, "#e8434a");
+      box(c, x + w * .25, top, w * .5, 10, 5, "#e8434a");
+      box(c, x, top + h * .4, w, 7, 3, "#b92f37");
+      box(c, x + 1, GROUND - 5, w - 2, 5, 2, "#b92f37");
+    }
+  }
+
+  function courier(py) {
+    const air = py < GROUND - P.h - 2, ph = dist / 17, foot = py + P.h;
+    const k = Math.max(.35, 1 - (GROUND - foot) / 170);
+    c.fillStyle = "rgba(0,0,0," + .25 * k + ")"; c.beginPath(); c.ellipse(P.x + 14, GROUND + 2, 19 * k, 4.5 * k, 0, 0, 7); c.fill();
+    if (inv && Math.floor(t * 12) % 2) c.globalAlpha = .4;
+    c.save();
+    c.translate(P.x + 13, foot);
+    c.scale(1 + squash * .14, 1 - squash * .14);
+    if (!air) c.translate(0, -Math.abs(Math.sin(ph)) * 2);
+    c.lineCap = "round"; c.lineJoin = "round";
+    const leg = (p, color) => {
+      const fx = air ? Math.cos(p) * 9 : Math.sin(p) * 11;
+      const fy = air ? -5 - (Math.cos(p) > 0 ? 6 : 0) : -Math.max(0, Math.cos(p)) * 8 - 2;
+      c.strokeStyle = color; c.lineWidth = 6;
+      c.beginPath(); c.moveTo(1, -18); c.lineTo(fx * .5 + 5, (fy - 18) / 2); c.lineTo(fx, fy); c.stroke();
+      box(c, fx - 3, fy - 2, 10, 5, 2.5, "#f5f5f4");
+    };
+    leg(ph + Math.PI, "#4a63a8");
+    box(c, -22, -47, 19, 25, 5, "#f5b700");           // термосумка
+    box(c, -22, -40, 19, 4, 0, "#c99400");
+    box(c, -7, -40, 17, 25, 8, "#2ec27e");            // куртка
+    leg(ph, "#6d8be0");
+    dot(4, -47, 8.5, "#f1c09a");                      // голова
+    box(c, -5, -57, 18, 8, 4, "#ff5a5f");             // кепка
+    box(c, 8, -52, 10, 3.5, 1.5, "#ff5a5f");
+    dot(8, -47, 1.4, "#222");
+    c.strokeStyle = "#23a368"; c.lineWidth = 5;       // рука
+    const sw = air ? -4 : Math.sin(ph) * 7;
+    c.beginPath(); c.moveTo(0, -34); c.lineTo(3 - sw * .4, -26); c.lineTo(11 - sw, -25); c.stroke();
+    dot(11 - sw, -25, 3, "#f1c09a");
+    c.restore();
+    c.globalAlpha = 1;
+  }
+
+  function hud() {
+    c.font = "600 14px 'Golos Text',system-ui,sans-serif"; c.textBaseline = "middle"; c.textAlign = "left";
+    box(c, 10, 10, 112, 28, 14, "rgba(0,0,0,.45)");
+    box(c, 20, 17, 14, 14, 3, "#c98a4b"); box(c, 25.5, 17, 3, 14, 0, "#f0d3ad");
+    c.fillStyle = "#fff"; c.fillText(passed + " из 10", 42, 25);
+    box(c, W - 82, 10, 72, 28, 14, "rgba(0,0,0,.45)");
+    for (let i = 0; i < 3; i++) {
+      const x = W - 66 + i * 20, col = i < lives ? "#ff5a5f" : "rgba(255,255,255,.3)";
+      dot(x - 3.2, 22, 4, col); dot(x + 3.2, 22, 4, col);
+      c.fillStyle = col; c.beginPath(); c.moveTo(x - 7, 23.5); c.lineTo(x, 31); c.lineTo(x + 7, 23.5); c.fill();
+    }
+    box(c, 10, 44, W - 20, 4, 2, "rgba(0,0,0,.2)");
+    if (passed) box(c, 10, 44, (W - 20) * Math.min(passed, 10) / 10, 4, 2, passed >= 10 ? "#2ec27e" : "#f5b700");
+  }
+
+  // a: доля кадра между двумя шагами физики, сглаживает движение на любых экранах
+  function draw(a) {
+    const d = prevDist + (dist - prevDist) * a, py = prevY + (y - prevY) * a;
+    c.drawImage(sky, 0, 0, W, H);
+    for (let i = 0; i < 3; i++) {
+      const x = W - ((d * .05 + i * 210) % (W + 120)) + 30, cy = 70 + i * 23 % 50;
+      box(c, x - 34, cy, 68, 15, 7.5, T.cloud); box(c, x - 18, cy - 9, 34, 20, 10, T.cloud);
+    }
+    scroll(far, d * .12, GROUND);
+    scroll(near, d * .35, GROUND);
+    c.fillStyle = T.walk; c.fillRect(0, GROUND, W, 14);
+    c.fillStyle = T.road; c.fillRect(0, GROUND + 14, W, H - GROUND - 14);
+    c.fillStyle = "rgba(0,0,0,.15)";
+    for (let x = -(d % 46); x < W; x += 46) c.fillRect(x, GROUND, 2, 14);
+    c.fillStyle = T.mark;
+    for (let x = -(d % 70); x < W; x += 70) c.fillRect(x, GROUND + 32, 34, 4);
+    for (const o of obs) obstacle(o, o.px === undefined ? o.x : o.px + (o.x - o.px) * a);
+    for (const p of dust) { c.globalAlpha = p.life * 1.6; dot(p.x, p.y, 2 + p.life * 5, "#fff"); }
+    c.globalAlpha = 1;
+    courier(py);
+    hud();
+  }
+
+  function frame(now) {
+    if (over) return;
+    if (!cv.isConnected) return cleanup();
+    if (last !== null) acc += Math.min((now - last) / 1000, .05);
+    last = now;
+    while (acc >= STEP && lives > 0 && passed < 15) { prevY = y; prevDist = dist; update(STEP); acc -= STEP; }
+    const end = lives <= 0 || passed >= 15;
+    draw(end ? 1 : acc / STEP);
+    if (end) {
+      cleanup();
+      return done(passed + " препятствий, жизней " + lives, Math.round(passed * 8 * 1.5), null, passed >= 10);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+drawJobs();
+load();
+</script>
+<style>
+#ga.sh{background:linear-gradient(var(--t1),var(--t2));color:#fff;--hint:rgba(255,255,255,.7);--soft:rgba(255,255,255,.2)}
+.sh .card{width:100%;padding:26px 14px;border-radius:18px;background:rgba(255,255,255,.95);color:#222;font-size:22px;font-weight:600;box-shadow:0 10px 24px rgba(0,0,0,.25);animation:drop .2s ease-out}
+.sh .card small{display:block;font-size:12px;font-weight:400;color:#888;margin-bottom:6px}
+.sh .bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.sh .bins button{border:none;border-radius:16px;padding:22px 8px;font-weight:600;font-size:16px;color:#fff;background:var(--ta);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}
+.sh .bins button+button{background:rgba(0,0,0,.35)}
+.sh .bins button:active{transform:translateY(2px)}
+</style>
+<script>
+// Новые смены: [режим, название, описание, [фон верх, фон низ, акцент], данные]
+// catch — лови нужное, не трогай лишнее; sort — раскладывай по двум корзинам
+const SHIFT = {
+  "Дизайнер": ["catch", "Мудборд", ["#ff9a8b", "#6a4c93", "#ffd166"], ["палитра", "шрифт", "сетка", "иконка"], ["клипарт", "WordArt", "тень×5"]],
+  "Менеджер": ["sort", "Приоритеты", ["#2b5876", "#4e4376", "#f5b700"], ["Срочно", "Потом"], ["релиз завтра", "сервер упал", "клиент ждёт", "отчёт к 12:00"], ["обои в офисе", "идеи на год", "корпоратив", "новые кружки"]],
+  "Другое": ["catch", "Ярмарка", ["#ffb347", "#c0392b", "#fff3b0"], ["монета", "приз", "билет"], ["лужа", "оса"]],
+  "Программист": ["sort", "Код-ревью", ["#0f2027", "#2c5364", "#7cffb2"], ["Принять", "Баг"], ["let x = 1;", "if (a === b)", "return sum;", "i++"], ["if (a = b)", "retrun x", "for(;;);", "null.length"]],
+  "Повар": ["catch", "Свежий рынок", ["#f6d365", "#fda085", "#2ec27e"], ["томат", "сыр", "базилик", "лосось"], ["плесень", "кость"]],
+  "Блогер": ["sort", "Комментарии", ["#ee0979", "#ff6a00", "#ffffff"], ["Ответить", "Скрыть"], ["класс!", "где купить?", "жду ещё", "спасибо"], ["спам-ссылка", "оскорбление", "фейк", "бот"]],
+  "Геймдизайнер": ["catch", "Плейтест", ["#1d976c", "#2b3a67", "#93f9b9"], ["идея", "уровень", "босс", "бонус"], ["баг", "лаг"]],
+  "Врач": ["sort", "Приёмный покой", ["#56ccf2", "#2f80ed", "#ffffff"], ["Срочно", "Очередь"], ["нет пульса", "кровотечение", "ожог", "удушье"], ["насморк", "справка", "царапина", "прививка"]],
+  "Директор": ["sort", "Совет директоров", ["#141e30", "#243b55", "#f5b700"], ["Одобрить", "Отклонить"], ["найм в отдел", "новый рынок", "обучение", "аудит"], ["яхта за счёт", "уволить всех", "налог мимо", "отчёт в урну"]],
+  "Детектив": ["catch", "Улики", ["#232526", "#414345", "#e9dcb5"], ["отпечаток", "волос", "чек", "ключ"], ["крошка", "пыль"]],
+  "Бухгалтер": ["sort", "Проводки", ["#134e5e", "#71b280", "#ffffff"], ["Доход", "Расход"], ["продажа", "проценты", "аванс клиента", "возврат долга"], ["аренда", "зарплата", "налог", "закупка"]],
+  "Музыкант": ["catch", "Партитура", ["#41295a", "#2f0743", "#ff9ff3"], ["до", "ми", "соль", "си"], ["фальшь", "скрип"]],
+  "Переводчик": ["sort", "Ложные друзья", ["#3a7bd5", "#00d2ff", "#ffffff"], ["Верно", "Ошибка"], ["magazine — журнал", "fabric — ткань", "data — данные", "angina — стенокардия"], ["magazine — магазин", "fabric — фабрика", "artist — артист", "accurate — аккуратный"]],
+  "Библиотекарь": ["sort", "Каталог", ["#8e6e53", "#3e2c23", "#f3d9a4"], ["Проза", "Наука"], ["роман", "повесть", "рассказ", "новелла"], ["атлас", "справочник", "учебник", "словарь"]],
+  "Пилот": ["catch", "Коридор", ["#4facfe", "#00f2fe", "#ffffff"], ["маяк", "точка", "ВПП"], ["гроза", "птицы", "дрон"]],
+  "Фермер": ["catch", "Сбор урожая", ["#a8e063", "#56ab2f", "#ff5a5f"], ["яблоко", "тыква", "морковь", "груша"], ["жук", "сорняк"]],
+  "Корректор": ["sort", "Вычитка", ["#e0c3fc", "#8ec5fc", "#3d3d8f"], ["Верно", "Ошибка"], ["в течение", "одновременно", "агентство", "чересчур"], ["в течении", "одновремено", "агенство", "черезчур"]],
+  "Аналитик": ["sort", "Тренды", ["#0f0c29", "#302b63", "#00f5d4"], ["Рост", "Падение"], ["2 → 5 → 9", "10 → 12 → 15", "1 → 4 → 16", "7 → 8 → 11"], ["9 → 5 → 2", "15 → 12 → 10", "16 → 4 → 1", "11 → 8 → 7"]],
+  "Художник": ["catch", "Мастерская", ["#fbd786", "#f7797d", "#c6ffdd"], ["кисть", "холст", "охра", "ультрамарин"], ["клякса", "пятно"]],
+  "Кассир": ["sort", "Проверка купюр", ["#11998e", "#38ef7d", "#ffffff"], ["Принять", "Фальшивка"], ["есть водяной знак", "есть защитная нить", "микротекст на месте", "номер совпадает"], ["бумага из принтера", "нет нити", "номера разные", "цвет поплыл"]],
+  "Почтальон": ["catch", "Почтовый поток", ["#ff512f", "#dd2476", "#ffe259"], ["письмо", "посылка", "открытка"], ["собака", "лужа"]],
+  "Строитель": ["sort", "Приёмка материалов", ["#f12711", "#f5af19", "#222222"], ["Годен", "Брак"], ["ровный кирпич", "сухой цемент", "целая плитка", "прямая доска"], ["трещина", "мокрый цемент", "скол", "кривая доска"]],
+  "Секретарь": ["sort", "Входящие", ["#5f2c82", "#49a09d", "#ffffff"], ["Директору", "В архив"], ["договор на подпись", "звонок партнёра", "срочный счёт", "встреча в 15:00"], ["старый отчёт", "рассылка", "реклама", "копия приказа"]]
+};
+const SHAW = { "Дизайнер": "eye", "Менеджер": "boss", "Другое": "flash" };
+function shiftGame(n, done) {
+  const [mode, title, [t1, t2, ta], a, b, c] = SHIFT[n], ga = $("ga");
+  const norm = (mode === "catch" ? 12 : 14) + R(hard * 2), secs = 30;
+  const S = stage(done, "sh", title, [["верно", 0], ["норма", norm], ["секунд", secs]]);
+  ga.style.setProperty("--t1", t1); ga.style.setProperty("--t2", t2); ga.style.setProperty("--ta", ta);
+  let ok = 0;
+  const end = () => S.end(ok + " верно", ok * 12, !mistakes && ok >= norm ? SHAW[n] : null, ok >= norm);
+  const good = () => { ok++; S.stat(0, ok); hit(true); };
+  S.clock(secs, 2, end);
+  if (mode === "sort") {
+    const [bin1, bin2] = a, L = [...b.map(x => [x, 0]), ...c.map(x => [x, 1])];
+    S.body.innerHTML = `<div class="card"></div><div class="bins"><button type="button">${bin1}</button><button type="button">${bin2}</button></div>`;
+    S.note("Раскладывай быстро и без ошибок");
+    let cur, prev;
+    const next = () => { do cur = L[rnd(L.length)]; while (cur === prev); prev = cur; const cd = S.body.querySelector(".card"); cd.outerHTML = `<div class="card"><small>${title}</small>${cur[0]}</div>`; };
+    S.body.querySelectorAll(".bins button").forEach((btn, i) => btn.onclick = () => { if (S.over) return; i === cur[1] ? good() : hit(false); next(); });
+    return next();
+  }
+  S.note("Нажимай нужное, лишнее не трогай");
+  const { cv, c: g, W, H } = canvas(S, 330), items = [];
+  let t = 0;
+  const pick = () => { const gd = Math.random() < .7, L = gd ? a : b; return { x: 40 + Math.random() * (W - 80), y: -30, gd, s: L[rnd(L.length)], v: 70 + hard * 18 + Math.random() * 40 }; };
+  cv.onpointerdown = e => {
+    if (S.over) return;
+    const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const i = items.findIndex(o => Math.hypot(o.x - px, o.y - py) < 36);
+    if (i < 0) return;
+    const o = items.splice(i, 1)[0]; o.gd ? good() : hit(false);
+  };
+  S.loop(dt => {
+    t -= dt; if (t <= 0) { items.push(pick()); t = .75 - hard * .07; }
+    items.forEach(o => o.y += o.v * dt);
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].y > H + 30) items.splice(i, 1);
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = "rgba(255,255,255,.12)";
+    for (let k = 0; k < 6; k++) { g.beginPath(); g.arc((k * 97) % W, 40 + (k * 61) % (H - 80), 18 + k * 6, 0, 7); g.fill(); }
+    g.fillRect(0, H - 22, W, 22);
+    g.textAlign = "center"; g.textBaseline = "middle"; g.font = "600 13px 'Golos Text',sans-serif";
+    items.forEach(o => {
+      g.beginPath(); g.arc(o.x, o.y, 32, 0, 7);
+      g.fillStyle = o.gd ? ta : "rgba(20,20,20,.75)"; g.fill();
+      g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,.85)"; g.stroke();
+      g.fillStyle = o.gd && /^#f|^#e|^#c|^#9|^#7/.test(ta) ? "#222" : "#fff"; g.fillText(o.s, o.x, o.y);
+    });
+  });
+}
+for (const n in SHIFT) {
+  const [mode, title] = SHIFT[n];
+  games[n] = [title, mode === "catch"
+    ? k => `Нажимай нужное (цветные кружки), лишнее (тёмные) не трогай. 30 секунд. Норма: ${12 + R(k * 2)}.`
+    : k => `Раскладывай карточки по двум корзинам. 30 секунд. Норма: ${14 + R(k * 2)}.`, done => shiftGame(n, done)];
+}
+drawJobs();
+</script>
+
+<script>
+// Пилот: истребитель с пушкой, ракетами и тепловыми ловушками
+function pilotFly(done) {
+  const norm = 14 + R(hard * 2), secs = 45;
+  const S = stage(done, "sh", "Воздушный бой", [["сбито", 0], ["норма", norm], ["броня", 3]]);
+  const ga = $("ga"); ga.style.setProperty("--t1", "#1e3a5f"); ga.style.setProperty("--t2", "#ff8a5c");
+  S.note("Ракеты и ловушки срабатывают сами");
+  const { cv, c: g, W, H } = canvas(S, 370);
+  const P = { x: 60, y: H / 2, ty: H / 2, tilt: 0 };
+  const shots = [], foes = [], eshots = [], rockets = [], erockets = [], flares = [], booms = [], clouds = [], drops = [];
+  let kills = 0, life = 3, tf = 1, tgun = 0, trk = 1.5, time = secs, inv = 0, combo = 0, best = 0, power = 0, nfl = 3, tfl = 0, rel = 0;
+  for (let i = 0; i < 5; i++) clouds.push({ x: Math.random() * W, y: 20 + Math.random() * (H - 60), r: 16 + Math.random() * 20, v: .25 + Math.random() * .3 });
+  // типы врагов: прочность, скорость, цвета, размер, оружие
+  const T = {
+    drone:  { hp: 1, v: 95,  w: 14, pts: 1 },
+    jet:    { hp: 2, v: 120, w: 22, body: "#3f3f46", wing: "#b91c1c", gun: 1.4, pts: 1 },
+    ace:    { hp: 1, v: 210, w: 20, body: "#111827", wing: "#f59e0b", dive: 1, pts: 2 },
+    hunter: { hp: 3, v: 85,  w: 24, body: "#1f2937", wing: "#7c3aed", msl: 3, pts: 2 },
+    bomber: { hp: 6, v: 55,  w: 40, body: "#4b5563", wing: "#065f46", gun: 1.1, pts: 3 }
+  };
+  const end = () => S.end(kills + " сбито" + (best > 2 ? ", серия ×" + best : ""), kills * 15 + best * 5, null, kills >= norm);
+  S.bar(secs * 1000);
+  const aim = e => { const r = cv.getBoundingClientRect(); P.ty = Math.max(20, Math.min(H - 30, e.clientY - r.top)); };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); aim(e); };
+  cv.onpointermove = e => { if (e.buttons || e.pointerType === "touch") aim(e); };
+  const jet = (x, y, a, body, wing, dir, s = 1) => {
+    g.save(); g.translate(x, y); g.rotate(a); g.scale(dir * s, s);
+    g.fillStyle = body; g.beginPath(); g.moveTo(26, 0); g.lineTo(10, -5); g.lineTo(-22, -5); g.lineTo(-22, 5); g.lineTo(10, 5); g.fill();
+    g.fillStyle = wing; g.beginPath(); g.moveTo(6, 0); g.lineTo(-10, -20); g.lineTo(-16, -20); g.lineTo(-8, 0); g.lineTo(-16, 20); g.lineTo(-10, 20); g.fill();
+    g.beginPath(); g.moveTo(-18, -4); g.lineTo(-28, -14); g.lineTo(-24, 0); g.fill();
+    g.fillStyle = "#7dd3fc"; g.beginPath(); g.ellipse(12, -3, 6, 3, 0, 0, 7); g.fill();
+    g.restore();
+  };
+  const bomber = (f) => {
+    g.save(); g.translate(f.x, f.y);
+    g.fillStyle = T.bomber.body; g.beginPath(); g.ellipse(0, 0, 42, 10, 0, 0, 7); g.fill();
+    g.fillStyle = T.bomber.wing; g.fillRect(-14, -30, 16, 60); g.fillRect(24, -12, 8, 24);
+    [-22, 22].forEach(yy => { g.fillStyle = "#9ca3af"; g.beginPath(); g.arc(-6, yy, 5, 0, 7); g.fill(); });
+    g.fillStyle = "#7dd3fc"; g.beginPath(); g.ellipse(-30, -3, 7, 4, 0, 0, 7); g.fill();
+    g.restore();
+  };
+  const missile = (m, col) => {
+    const a = Math.atan2(m.vy, m.vx);
+    g.save(); g.translate(m.x, m.y); g.rotate(a);
+    g.fillStyle = col; g.fillRect(-10, -2.5, 18, 5); g.beginPath(); g.moveTo(8, -2.5); g.lineTo(13, 0); g.lineTo(8, 2.5); g.fill();
+    g.fillStyle = "rgba(255,200,80,.9)"; g.beginPath(); g.arc(-12, 0, 2 + Math.random() * 2, 0, 7); g.fill();
+    g.restore();
+    g.fillStyle = "rgba(230,230,230,.35)"; m.tr.forEach(([x, y], i) => { g.beginPath(); g.arc(x, y, 1 + i * .25, 0, 7); g.fill(); });
+  };
+  const boom = (x, y, big) => { for (let i = 0; i < (big ? 18 : 8) * (big === 2 ? 2 : 1); i++) { const a = Math.random() * 7, s = 40 + Math.random() * 160; booms.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: .6 }); } beep(big ? 90 : 160, .25, "sawtooth", .12); };
+  const hurt = () => { if (inv) return; inv = 1.5; life--; combo = 0; S.stat(2, Math.max(0, life)); hit(false); boom(P.x, P.y, 0); if (life <= 0) end(); };
+  const kill = f => {
+    f.dead = 1; kills += 1; combo++; best = Math.max(best, combo); S.stat(0, kills); boom(f.x, f.y, f.t === "bomber" ? 2 : 1); streak = combo - 1; hit(true);
+    if (Math.random() < (f.t === "bomber" ? .8 : .12)) drops.push({ x: f.x, y: f.y, k: Math.random() < .5 ? "x3" : "fl" });
+  };
+  const damage = (f, d) => { f.hp -= d; f.flash = .08; if (f.hp <= 0) kill(f); else beep(900, .04, "square", .05); };
+  const steer = (m, tx, ty, turn, sp, dt) => {
+    const a = Math.atan2(m.vy, m.vx), want = Math.atan2(ty - m.y, tx - m.x);
+    let d = want - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const na = a + Math.max(-turn * dt, Math.min(turn * dt, d));
+    m.vx = Math.cos(na) * sp; m.vy = Math.sin(na) * sp;
+  };
+  S.loop(dt => {
+    time -= dt; if (time <= 0) return end();
+    inv = Math.max(0, inv - dt); power = Math.max(0, power - dt); tfl = Math.max(0, tfl - dt);
+    if ((rel += dt) > 7 && nfl < 3) { rel = 0; nfl++; }
+    P.y += (P.ty - P.y) * Math.min(1, dt * 7); P.tilt = Math.max(-.4, Math.min(.4, (P.ty - P.y) / 120));
+    // пушка
+    if ((tgun -= dt) <= 0) { tgun = power ? .12 : .22; shots.push({ x: P.x + 26, y: P.y, vy: 0 }); if (power) shots.push({ x: P.x + 20, y: P.y, vy: -90 }, { x: P.x + 20, y: P.y, vy: 90 }); beep(1200, .03, "square", .03); }
+    // ракеты: пуск по самому прочному врагу на экране
+    const live = foes.filter(f => !f.dead && f.x < W - 10);
+    if ((trk -= dt) <= 0 && live.length) {
+      trk = 2.2 - hard * .1;
+      const tgt = live.sort((a, b) => b.hp - a.hp)[0];
+      rockets.push({ x: P.x, y: P.y + 8, vx: 160, vy: 40, tgt, tr: [], life: 3 });
+      beep(220, .3, "sawtooth", .08); S.note("Ракета пошла!");
+    }
+    // враги
+    if ((tf -= dt) <= 0) {
+      tf = 1.1 - hard * .1 + Math.random() * .5;
+      const r = Math.random(), lv = hard / 5;
+      const t = r < .35 - lv * .15 ? "drone" : r < .6 ? "jet" : r < .75 + lv * .05 ? "ace" : r < .9 ? "hunter" : "bomber";
+      foes.push({ t, x: W + 40, y: 40 + Math.random() * (H - 100), hp: T[t].hp, ph: Math.random() * 6, cd: .8 + Math.random(), flash: 0 });
+    }
+    shots.forEach(s => { s.x += 480 * dt; s.y += s.vy * dt; });
+    eshots.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x - P.x, s.y - P.y) < 14) { s.dead = 1; hurt(); } });
+    foes.forEach(f => {
+      const k = T[f.t]; f.ph += dt; f.flash = Math.max(0, f.flash - dt);
+      f.x -= k.v * dt;
+      if (k.dive) f.y += (P.y - f.y) * dt * 1.2; else f.y += Math.sin(f.ph * 2) * 30 * dt;
+      if (k.gun && (f.cd -= dt) <= 0 && f.x < W - 20) { f.cd = k.gun - hard * .1; const a = Math.atan2(P.y - f.y, P.x - f.x); eshots.push({ x: f.x - 20, y: f.y, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220 }); beep(500, .05, "square", .03); }
+      if (k.msl && (f.cd -= dt) <= 0 && f.x < W - 30) { f.cd = k.msl; erockets.push({ x: f.x - 20, y: f.y, vx: -150, vy: 0, tr: [], life: 4.5 }); beep(180, .3, "sawtooth", .06); }
+      shots.forEach(s => { if (!s.dead && !f.dead && Math.abs(s.x - f.x) < k.w && Math.abs(s.y - f.y) < (f.t === "bomber" ? 28 : 16)) { s.dead = 1; damage(f, 1); } });
+      if (!f.dead && Math.hypot(f.x - P.x, f.y - P.y) < k.w + 6) { f.dead = 1; boom(f.x, f.y, 1); hurt(); }
+    });
+    // свои ракеты наводятся на цель
+    rockets.forEach(m => {
+      m.life -= dt; if (m.life <= 0) m.dead = 1;
+      if (m.tgt && !m.tgt.dead) steer(m, m.tgt.x, m.tgt.y, 5, 300, dt);
+      m.x += m.vx * dt; m.y += m.vy * dt; m.tr.push([m.x, m.y]); if (m.tr.length > 14) m.tr.shift();
+      foes.forEach(f => { if (!m.dead && !f.dead && Math.hypot(f.x - m.x, f.y - m.y) < T[f.t].w) { m.dead = 1; boom(m.x, m.y, 1); damage(f, 4); } });
+    });
+    // вражеские ракеты летят на тепло: на самолёт или на ближайший огонь
+    erockets.forEach(m => {
+      m.life -= dt; if (m.life <= 0) { m.dead = 1; boom(m.x, m.y, 0); }
+      const d = Math.hypot(m.x - P.x, m.y - P.y);
+      if (d < 120 && nfl > 0 && !tfl) { // ловушки при приближении ракеты
+        nfl--; tfl = 1.2; rel = 0; S.note("Тепловые ловушки!");
+        for (let i = 0; i < 6; i++) flares.push({ x: P.x - 10, y: P.y, vx: -60 - Math.random() * 80, vy: -80 + i * 32, t: 1.6 });
+        beep(1500, .15, "triangle", .1); beep(1800, .15, "triangle", .1, .08);
+      }
+      const fl = flares.length ? flares.reduce((a, b) => Math.hypot(b.x - m.x, b.y - m.y) < Math.hypot(a.x - m.x, a.y - m.y) ? b : a) : null;
+      if (fl && Math.hypot(fl.x - m.x, fl.y - m.y) < d + 40) { steer(m, fl.x, fl.y, 4, 230, dt); if (Math.hypot(fl.x - m.x, fl.y - m.y) < 10) { m.dead = 1; boom(m.x, m.y, 1); } }
+      else steer(m, P.x, P.y, 2.2 + hard * .2, 230, dt);
+      m.x += m.vx * dt; m.y += m.vy * dt; m.tr.push([m.x, m.y]); if (m.tr.length > 14) m.tr.shift();
+      if (!m.dead && d < 14) { m.dead = 1; boom(m.x, m.y, 1); hurt(); }
+    });
+    flares.forEach(f => { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 60 * dt; f.t -= dt; });
+    drops.forEach(d => { d.x -= 80 * dt; if (Math.hypot(d.x - P.x, d.y - P.y) < 22) { d.dead = 1; beep(1000, .2, "triangle", .15);
+      if (d.k === "x3") { power = 6; S.note("Тройная пушка на 6 секунд!"); } else { nfl = 3; S.note("Ловушки пополнены"); } } });
+    booms.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.t -= dt; });
+    for (const L of [shots, foes, eshots, rockets, erockets, flares, booms, drops]) for (let i = L.length - 1; i >= 0; i--) { const o = L[i]; if (o.dead || o.t <= 0 || o.x < -60 || o.x > W + 70 || o.y < -40 || o.y > H + 40) L.splice(i, 1); }
+    clouds.forEach(cl => { cl.x -= 160 * cl.v * dt; if (cl.x < -60) { cl.x = W + 60; cl.y = 20 + Math.random() * (H - 60); } });
+    // небо
+    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#1e3a5f"); sky.addColorStop(.7, "#ff8a5c"); sky.addColorStop(1, "#ffc371");
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(255,255,255,.35)";
+    clouds.forEach(cl => { g.beginPath(); g.arc(cl.x, cl.y, cl.r, 0, 7); g.arc(cl.x + cl.r, cl.y + 4, cl.r * .8, 0, 7); g.arc(cl.x - cl.r, cl.y + 6, cl.r * .7, 0, 7); g.fill(); });
+    g.fillStyle = "#3b2a4a"; g.beginPath(); g.moveTo(0, H);
+    for (let x = 0; x <= W + 40; x += 40) g.lineTo(x - (time * 30 % 40), H - 18 - ((x / 40) % 3) * 10);
+    g.lineTo(W, H); g.fill();
+    g.fillStyle = "#ffe066"; shots.forEach(s => g.fillRect(s.x, s.y - 2, 12, 4));
+    g.fillStyle = "#ff3b3b"; eshots.forEach(s => { g.beginPath(); g.arc(s.x, s.y, 4, 0, 7); g.fill(); });
+    rockets.forEach(m => missile(m, "#e5e7eb")); erockets.forEach(m => missile(m, "#ef4444"));
+    flares.forEach(f => { g.fillStyle = "rgba(255,240,180," + Math.min(1, f.t) + ")"; g.beginPath(); g.arc(f.x, f.y, 4 + Math.random() * 2, 0, 7); g.fill(); g.fillStyle = "rgba(255,150,60,.3)"; g.beginPath(); g.arc(f.x, f.y, 10, 0, 7); g.fill(); });
+    drops.forEach(d => { g.fillStyle = d.k === "x3" ? "#2ec27e" : "#f59e0b"; g.beginPath(); g.arc(d.x, d.y, 12, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = "700 11px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(d.k === "x3" ? "×3" : "ЛТЦ", d.x, d.y); });
+    foes.forEach(f => {
+      const k = T[f.t];
+      if (f.flash) g.globalAlpha = .5;
+      if (f.t === "drone") { g.fillStyle = "#27272a"; g.fillRect(f.x - 12, f.y - 5, 24, 10); g.strokeStyle = "#27272a"; g.lineWidth = 2; g.beginPath(); g.moveTo(f.x - 16, f.y - 9 + Math.sin(f.ph * 40) * 2); g.lineTo(f.x - 6, f.y - 9); g.moveTo(f.x + 6, f.y - 9); g.lineTo(f.x + 16, f.y - 9 - Math.sin(f.ph * 40) * 2); g.stroke(); g.fillStyle = "#ff3b3b"; g.beginPath(); g.arc(f.x, f.y, 2.5, 0, 7); g.fill(); }
+      else if (f.t === "bomber") bomber(f);
+      else jet(f.x, f.y, f.t === "ace" ? (P.y - f.y) / 300 : 0, k.body, k.wing, -1, f.t === "hunter" ? 1.15 : f.t === "ace" ? .9 : 1);
+      g.globalAlpha = 1;
+      if (k.hp > 1) { g.fillStyle = "rgba(0,0,0,.4)"; g.fillRect(f.x - 16, f.y - k.w - 10, 32, 4); g.fillStyle = "#2ec27e"; g.fillRect(f.x - 16, f.y - k.w - 10, 32 * f.hp / k.hp, 4); }
+    });
+    if (!(inv > 0 && (inv * 10 | 0) % 2)) jet(P.x, P.y, P.tilt, "#e5e7eb", power ? "#2ec27e" : "#3d8bfd", 1);
+    g.fillStyle = "rgba(255,190,60,.9)"; g.beginPath(); g.arc(P.x - 24, P.y, 3 + Math.random() * 3, 0, 7); g.fill();
+    booms.forEach(b => { g.globalAlpha = Math.max(0, b.t / .6); g.fillStyle = b.t > .35 ? "#ffd166" : "#ff5a5f"; g.beginPath(); g.arc(b.x, b.y, 3 + b.t * 6, 0, 7); g.fill(); });
+    g.globalAlpha = 1;
+    // приборы
+    g.font = "600 13px 'Golos Text',sans-serif"; g.textBaseline = "middle";
+    g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(W - 62, 8, 54, 22); g.fillRect(8, H - 32, 112, 24);
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(Math.ceil(time) + " с", W - 35, 19);
+    g.textAlign = "left"; g.fillText("Ловушки:", 14, H - 20);
+    for (let i = 0; i < 3; i++) { g.fillStyle = i < nfl ? "#ffd166" : "rgba(255,255,255,.25)"; g.beginPath(); g.arc(86 + i * 11, H - 20, 4, 0, 7); g.fill(); }
+    if (erockets.some(m => Math.hypot(m.x - P.x, m.y - P.y) < 200) && (time * 6 | 0) % 2) { g.fillStyle = "#ff3b3b"; g.textAlign = "center"; g.fillText("РАКЕТА!", W / 2, 19); }
+    if (combo > 2) { g.fillStyle = "#fff"; g.textAlign = "left"; g.fillText("Серия ×" + combo, 10, 19); }
+  });
+}
+games["Пилот"] = ["Воздушный бой", k => `Ты истребитель. Веди самолёт пальцем: пушка и самонаводящиеся ракеты стреляют сами, тепловые ловушки сбрасываются, когда к тебе подлетает вражеская ракета. Враги: дроны, истребители, асы-перехватчики, ракетоносцы и тяжёлые бомбардировщики. 3 брони, 45 секунд. Норма: ${14 + R(k * 2)} сбитых.`, pilotFly];
+drawJobs();
+</script>
+
+</body>
+</html>
